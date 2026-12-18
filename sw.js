@@ -1,5 +1,5 @@
 // Lưu app vào máy để mở được khi không có mạng.
-const CACHE = 'toan-woobin-v3';
+const CACHE = 'toan-woobin-v4';
 const SHELL = ['./', 'index.html', 'toan.js', 'tieng-han.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', e => {

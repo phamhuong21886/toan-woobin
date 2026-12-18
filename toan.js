@@ -248,7 +248,9 @@ function render(){
    <div class="list">${nums(probs.filter(p=>p.sec==='R'))}</div></section>`;
   const saved=jget(ansKey(),{});
   for(const p of probs){const el=$('in-'+p.id);if(saved.a&&saved.a[p.id])el.value=saved.a[p.id];if(p.kind==='choice')markChoice(p.id);else el.addEventListener('input',save)}
-  if(saved.graded)grade(false);else $('score').innerHTML=`Chưa chấm<small>${probs.length} bài · khoảng 30–40 phút</small>`;
+  if(saved.graded)grade(false);
+  else if(saved.kept&&saved.kept.length){keepCorrect(saved.kept);$('score').innerHTML=`Làm lại ${probs.length-saved.kept.length} câu sai<small>Câu đúng đã giữ lại. Làm xong bấm “Chấm bài”.</small>`}
+  else $('score').innerHTML=`Chưa chấm<small>${probs.length} bài · khoảng 30–40 phút</small>`;
   renderHistory()}
 function markChoice(id){const v=$('in-'+id).value;document.querySelectorAll(`.ch[data-q="${id}"]`).forEach(b=>{b.classList.toggle('sel',b.dataset.ch===v);b.setAttribute('aria-pressed',b.dataset.ch===v)})}
 function save(){const a={};for(const p of probs)a[p.id]=$('in-'+p.id).value;const s=jget(ansKey(),{});s.a=a;store.set(ansKey(),JSON.stringify(s))}
@@ -282,7 +284,17 @@ $('prev').onclick=()=>{day.setDate(day.getDate()-1);variant=0;render()};
 $('next').onclick=()=>{day.setDate(day.getDate()+1);variant=0;render()};
 $('more').onclick=()=>{variant++;render()};
 $('grade').onclick=()=>grade(true);
-$('reset').onclick=()=>{store.del(ansKey());render()};
+// Làm lại câu sai: giữ câu đúng (khóa lại, vẫn khoanh tròn), chỉ xóa câu sai
+function keepCorrect(kept){for(const p of probs){const el=$(p.id),inp=$('in-'+p.id),k=kept.includes(p.id);
+  el.classList.toggle('ok',k);el.classList.remove('bad');el.classList.toggle('kept',k);el.querySelector('.verdict').textContent=k?'Đúng':'';
+  if(!k){inp.value='';if(p.kind==='choice')markChoice(p.id)}
+  if(p.kind==='choice')document.querySelectorAll(`.ch[data-q="${p.id}"]`).forEach(b=>b.disabled=k);else inp.readOnly=k}}
+$('reset').onclick=()=>{const kept=probs.filter(p=>check(p,$('in-'+p.id).value)).map(p=>p.id);
+  if(kept.length===probs.length){$('score').innerHTML=`${kept.length} / ${probs.length} câu đúng<small>Con đã làm đúng hết rồi! 참 잘했어요!</small>`;return}
+  keepCorrect(kept);save();const s=jget(ansKey(),{});s.graded=false;s.kept=kept;store.set(ansKey(),JSON.stringify(s));
+  $('score').innerHTML=`Làm lại ${probs.length-kept.length} câu sai<small>Câu đúng đã giữ lại. Làm xong bấm “Chấm bài”.</small>`;
+  const first=probs.find(p=>!kept.includes(p.id));if(first){$(first.id).scrollIntoView({behavior:'smooth',block:'center'})}};
+$('clearAll').onclick=()=>{if(confirm('Xóa hết đáp án của đề này để làm lại từ đầu?')){store.del(ansKey());render()}};
 function applyToggles(){document.body.classList.toggle('no-vi',!$('tVi').checked);document.body.classList.toggle('show-sol',$('tSol').checked);
   store.set('wbws:opts',JSON.stringify({vi:$('tVi').checked,sol:$('tSol').checked}))}
 try{const o=jget('wbws:opts',{});if(o.vi===false)$('tVi').checked=false;if(o.sol)$('tSol').checked=true}catch(e){}

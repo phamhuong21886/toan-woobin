@@ -1,33 +1,50 @@
 /* ===== Toán: lộ trình theo sách 해법수학 5-1 (6 bài) ===== */
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
 const jget=(k,d)=>{try{return JSON.parse(store.get(k)||'')||d}catch(e){return d}};
-const UNITS={
- 1:{ko:'1. 자연수의 혼합 계산',vi:'Tính hỗn hợp với số tự nhiên'},
- 2:{ko:'2. 약수와 배수',vi:'Ước số và bội số'},
- 3:{ko:'3. 규칙과 대응',vi:'Quy luật và tương ứng'},
- 4:{ko:'4. 약분과 통분',vi:'Rút gọn và quy đồng phân số'},
- 5:{ko:'5. 분수의 덧셈과 뺄셈',vi:'Cộng, trừ phân số'},
- 6:{ko:'6. 다각형의 둘레와 넓이',vi:'Chu vi và diện tích đa giác'},
- 0:{ko:'5-1 총정리',vi:'Tổng ôn cả sách 5-1'}};
-// [từ ngày, đến ngày, bài, giai đoạn]
+/* Mục lục theo sách giáo khoa Toán chương trình 2022 (22개정), 9 nhà xuất bản.
+   Nội dung bài: a1..a6 = sách 5-1, b1..b6 = sách 5-2; a0/b0 = tổng ôn. */
+const PUBS=[['cj1','천재교과서 (한대희)'],['ice','아이스크림미디어'],['dong','동아출판'],['cj2','천재교과서 (박만구)'],['ybm','와이비엠'],['jih','지학사'],['mir','미래엔'],['bis','비상교육'],['did','디딤돌']];
+const UV={a1:'Tính hỗn hợp với số tự nhiên',a2:'Ước số và bội số',a3:'Quan hệ tương ứng',a4:'Rút gọn và quy đồng phân số',a5:'Cộng, trừ phân số',a6:'Chu vi và diện tích đa giác',a0:'Tổng ôn cả sách 5-1',
+ b1:'Khoảng số và làm tròn',b2:'Nhân phân số',b3:'Hình bằng nhau và đối xứng',b4:'Nhân số thập phân',b5:'Hình hộp chữ nhật, hình lập phương',b6:'Trung bình và khả năng',b0:'Tổng ôn cả sách 5-2'};
+const pubNow=()=>{const p=store.get('wbws:pub');return PUBS.some(x=>x[0]===p)?p:'cj1'};
+function unitName(k,pub=pubNow()){
+  const n={a1:'자연수의 혼합 계산',a2:['ybm','jih','did'].includes(pub)?'배수와 약수':'약수와 배수',a3:'대응 관계',a4:'약분과 통분',a5:'분수의 덧셈과 뺄셈',a6:'다각형의 둘레와 넓이',
+   b1:['dong','cj2','bis','did'].includes(pub)?'수의 범위와 올림, 버림, 반올림':'수의 범위와 어림하기',b2:'분수의 곱셈',b3:'합동과 대칭',b4:'소수의 곱셈',b5:['dong','bis','did','ybm'].includes(pub)?'직육면체와 정육면체':'직육면체',b6:'평균과 가능성',a0:'5-1 총정리',b0:'5-2 총정리'}[k];
+  const i=k[1]==='0'?0:orderOf(k[0],pub).indexOf(k)+1;return i?`${i}. ${n}`:n}
+const orderOf=(book,pub=pubNow())=>book==='a'?(pub==='mir'?['a1','a2','a4','a3','a5','a6']:['a1','a2','a3','a4','a5','a6']):['b1','b2','b3','b4','b5','b6'];
+const bookOf=k=>k[0]==='a'?'5-1':'5-2';
+const fullName=k=>k[1]==='0'?unitName(k):bookOf(k)+' · '+unitName(k);
+// [từ ngày, đến ngày, sách, bài thứ mấy trong sách (0 = tổng ôn), giai đoạn]
 const PLAN=[
- ['2026-12-14','2026-12-31',2,'Nghỉ đông · học trước'],
- ['2027-01-01','2027-01-10',3,'Nghỉ đông · học trước'],
- ['2027-01-11','2027-01-24',4,'Nghỉ đông · học trước'],
- ['2027-01-25','2027-02-07',5,'Nghỉ đông · học trước'],
- ['2027-02-08','2027-02-21',6,'Nghỉ đông · học trước'],
- ['2027-02-22','2027-03-01',0,'Ôn trước khi vào lớp 5'],
- ['2027-03-02','2027-03-14',1,'Học kỳ 1 · đi cùng lớp'],
- ['2027-03-15','2027-04-04',2,'Học kỳ 1 · đi cùng lớp'],
- ['2027-04-05','2027-04-18',3,'Học kỳ 1 · đi cùng lớp'],
- ['2027-04-19','2027-05-09',4,'Học kỳ 1 · đi cùng lớp'],
- ['2027-05-10','2027-06-06',5,'Học kỳ 1 · đi cùng lớp'],
- ['2027-06-07','2027-07-04',6,'Học kỳ 1 · đi cùng lớp'],
- ['2027-07-05','2027-07-25',0,'Ôn thi cuối học kỳ']];
+ ['2026-12-14','2026-12-31','a',2,'Nghỉ đông · học trước'],
+ ['2027-01-01','2027-01-10','a',3,'Nghỉ đông · học trước'],
+ ['2027-01-11','2027-01-24','a',4,'Nghỉ đông · học trước'],
+ ['2027-01-25','2027-02-07','a',5,'Nghỉ đông · học trước'],
+ ['2027-02-08','2027-02-21','a',6,'Nghỉ đông · học trước'],
+ ['2027-02-22','2027-03-01','a',0,'Ôn trước khi vào lớp 5'],
+ ['2027-03-02','2027-03-14','a',1,'Học kỳ 1 · đi cùng lớp'],
+ ['2027-03-15','2027-04-04','a',2,'Học kỳ 1 · đi cùng lớp'],
+ ['2027-04-05','2027-04-18','a',3,'Học kỳ 1 · đi cùng lớp'],
+ ['2027-04-19','2027-05-09','a',4,'Học kỳ 1 · đi cùng lớp'],
+ ['2027-05-10','2027-06-06','a',5,'Học kỳ 1 · đi cùng lớp'],
+ ['2027-06-07','2027-07-04','a',6,'Học kỳ 1 · đi cùng lớp'],
+ ['2027-07-05','2027-07-25','a',0,'Ôn thi cuối học kỳ 1'],
+ ['2027-07-26','2027-08-01','b',1,'Nghỉ hè · học trước 5-2'],
+ ['2027-08-02','2027-08-08','b',2,'Nghỉ hè · học trước 5-2'],
+ ['2027-08-09','2027-08-15','b',3,'Nghỉ hè · học trước 5-2'],
+ ['2027-08-16','2027-08-22','b',4,'Nghỉ hè · học trước 5-2'],
+ ['2027-08-23','2027-09-12','b',1,'Học kỳ 2 · đi cùng lớp'],
+ ['2027-09-13','2027-10-03','b',2,'Học kỳ 2 · đi cùng lớp'],
+ ['2027-10-04','2027-10-24','b',3,'Học kỳ 2 · đi cùng lớp'],
+ ['2027-10-25','2027-11-14','b',4,'Học kỳ 2 · đi cùng lớp'],
+ ['2027-11-15','2027-12-05','b',5,'Học kỳ 2 · đi cùng lớp'],
+ ['2027-12-06','2027-12-26','b',6,'Học kỳ 2 · đi cùng lớp'],
+ ['2027-12-27','2028-01-16','b',0,'Ôn thi cuối học kỳ 2']];
+const planKey=p=>p[3]?orderOf(p[2])[p[3]-1]:p[2]+'0';
 const DK=['일','월','화','수','목','금','토'],DV=['Chủ Nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const dm=s=>{const [y,m,d]=s.split('-');return `${+d}/${+m}`};
-function planUnit(d){const s=ymd(d);for(const p of PLAN)if(s>=p[0]&&s<=p[1])return p[2];return s<PLAN[0][0]?2:0}
+function planUnit(d){const s=ymd(d);for(const p of PLAN)if(s>=p[0]&&s<=p[1])return planKey(p);return s<PLAN[0][0]?'a2':'b0'}
 
 /* ---------- phân số ---------- */
 const red=(n,d)=>{const g=gcd(n,d);return[n/g,d/g]};
@@ -171,44 +188,185 @@ const U6={
   R=>{const s=R.int(5,25);return{ko:`철사 ${s*4} cm를 겹치지 않게 모두 사용하여 정사각형을 하나 만들었습니다. 정사각형의 한 변은 몇 cm일까요?`,vi:`Dùng hết ${s*4} cm dây thép (không chồng lên nhau) uốn thành một hình vuông. Mỗi cạnh dài bao nhiêu cm?`,kw:[['철사','dây thép'],['겹치지 않게','không chồng lên nhau'],['한 변','một cạnh']],kind:'num',ans:s,uk:'cm',sol:[`Độ dài dây = chu vi hình vuông = cạnh × 4`,`Cạnh = ${s*4} ÷ 4 = ${s} (cm)`]}},
   R=>{const s=R.int(3,12),n=R.int(2,5);return{ko:`한 변의 길이가 ${s} cm인 정사각형 모양의 색종이 ${n}장을 겹치지 않게 이어 붙였습니다. 이어 붙인 색종이 전체의 넓이는 몇 cm²일까요?`,vi:`Dán liền ${n} tờ giấy màu hình vuông cạnh ${s} cm (không chồng lên nhau). Tổng diện tích là bao nhiêu cm²?`,kw:[['색종이','giấy màu'],['이어 붙였습니다','dán nối lại'],['전체의','toàn bộ']],kind:'num',ans:s*s*n,uk:'cm²',sol:[`1 tờ: ${s} × ${s} = ${s*s} (cm²)`,`${n} tờ: ${s*s} × ${n} = ${s*s*n} (cm²)`]}}]};
 
+/* ========== Sách 5-2 ========== */
+const YN=['예','아니요'],YNV=['Có','Không'];
+const pAfter=w=>{const c=w.charCodeAt(w.length-1)-0xAC00;return c>=0&&c%28?'은':'는'}; // 은/는 theo chữ cuối
+/* ---------- 5-2 bài 1: 수의 범위와 어림하기 ---------- */
+const RG={이상:['lớn hơn hoặc bằng',true],이하:['nhỏ hơn hoặc bằng',true],초과:['lớn hơn',false],미만:['nhỏ hơn',false]};
+const B1={
+ count(R){const a=R.int(10,40),b=a+R.int(5,20),[t1,t2]=R.pick([['이상','이하'],['초과','미만'],['이상','미만'],['초과','이하']]);
+  const lo=RG[t1][1]?a:a+1,hi=RG[t2][1]?b:b-1;
+  return{ko:`${a} ${t1} ${b} ${t2}인 자연수는 모두 몇 개일까요?`,vi:`Có bao nhiêu số tự nhiên ${RG[t1][0]} ${a} và ${RG[t2][0]} ${b}?`,kw:[[t1,RG[t1][0]],[t2,RG[t2][0]]],kind:'num',ans:hi-lo+1,uk:'개',
+   sol:[`${t1}: ${RG[t1][1]?`có tính ${a}`:`không tính ${a}`}; ${t2}: ${RG[t2][1]?`có tính ${b}`:`không tính ${b}`}`,`Các số từ ${lo} đến ${hi}: ${hi} − ${lo} + 1 = ${hi-lo+1} (số)`]}},
+ inRange(R){const a=R.int(10,40),b=a+R.int(6,15),[t1,t2]=R.pick([['이상','이하'],['초과','미만'],['이상','미만'],['초과','이하']]);const x=R.pick([a,b,a+1,b-1,a-1,b+1,a+3]);
+  const ok=(RG[t1][1]?x>=a:x>a)&&(RG[t2][1]?x<=b:x<b);
+  return{ko:`${x}${j(x,'는')} '${a} ${t1} ${b} ${t2}인 수'에 포함됩니까?`,vi:`Số ${x} có thuộc nhóm "số ${RG[t1][0]} ${a} và ${RG[t2][0]} ${b}" không?`,kw:[[t1,RG[t1][0]],[t2,RG[t2][0]],['포함됩니까','có thuộc không']],kind:'choice',opts:YN,optVi:YNV,ans:ok?'예':'아니요',
+   sol:[`${t1} ${a}: ${RG[t1][1]?'tính cả':'không tính'} ${a}; ${t2} ${b}: ${RG[t2][1]?'tính cả':'không tính'} ${b}`,`${x} → ${ok?'thuộc (예)':'không thuộc (아니요)'}`]}},
+ round(R){const [kind,kv]=R.pick([['올림','làm tròn lên'],['버림','bỏ phần lẻ (làm tròn xuống)'],['반올림','làm tròn (từ 5 trở lên thì lên)']]),[pl,u,pv]=R.pick([['십',10,'chục'],['백',100,'trăm'],['천',1000,'nghìn']]);
+  let n;do{n=R.int(1001,9999)}while(n%u===0);const lo=Math.floor(n/u)*u,ans=kind==='올림'?lo+u:kind==='버림'?lo:(n-lo>=u/2?lo+u:lo);
+  return{ko:`${n}${j(n,'를')} ${pl}의 자리까지 ${kind}하여 나타내세요.`,vi:`${kv[0].toUpperCase()+kv.slice(1)} số ${n} đến hàng ${pv}.`,kw:[[kind,kv],[pl+'의 자리','hàng '+pv]],kind:'num',ans,
+   sol:kind==='반올림'?[`Xem chữ số ngay sau hàng ${pv}: ${Math.floor((n%u)/(u/10))}`,`${(n-lo)>=u/2?'Từ 5 trở lên → làm tròn lên':'Nhỏ hơn 5 → bỏ đi'}: ${ans}`]:[`${kind==='올림'?'Phần sau hàng '+pv+' khác 0 → tăng hàng '+pv+' thêm 1, phía sau thành 0':'Bỏ hết phần sau hàng '+pv+' (thành 0)'}`,`${n} → ${ans}`]}},
+ boat(R){let n,c;do{n=R.int(23,95);c=R.pick([5,6,8,10,12])}while(n%c===0);const q=Math.floor(n/c);
+  return{ko:`학생 ${n}명이 한 번에 ${c}명까지 탈 수 있는 보트를 모두 타려고 합니다. 보트는 적어도 몇 번 운행해야 할까요?`,vi:`${n} học sinh đi thuyền, mỗi chuyến chở tối đa ${c} người. Thuyền phải chạy ít nhất mấy chuyến để chở hết?`,kw:[['한 번에','mỗi lần'],['까지','tối đa'],['적어도','ít nhất'],['운행','chạy (chuyến)']],kind:'num',ans:q+1,uk:'번',
+   sol:[`${n} ÷ ${c} = ${q} dư ${n%c}`,`Còn ${n%c} bạn chưa đi nên cần thêm 1 chuyến (올림): ${q} + 1 = ${q+1} (chuyến)`]}},
+ coins(R){let m;do{m=R.int(25,198)*50}while(m%1000===0);
+  return{ko:`동전 ${m}원을 1000원짜리 지폐로 바꾸려고 합니다. 1000원짜리 지폐로 최대 몇 장까지 바꿀 수 있을까요?`,vi:`Đổi ${m} won tiền xu sang tờ 1000 won. Đổi được nhiều nhất mấy tờ?`,kw:[['동전','tiền xu'],['지폐','tiền giấy'],['바꾸려고','muốn đổi'],['최대','nhiều nhất']],kind:'num',ans:Math.floor(m/1000),uk:'장',
+   sol:[`Phần dưới 1000 won không đổi được → bỏ đi (버림)`,`${m} → ${Math.floor(m/1000)*1000} → ${Math.floor(m/1000)} tờ`]}},
+ ride(R){const h=R.pick([120,125,130,135,140]),names=R.shuffle(['민준','서연','도윤','하윤','지호','수아']);const hs=names.map((_,i)=>i===0?h:h+R.pick([-9,-6,-3,-1,1,2,4,7]));
+  const c=hs.filter(x=>x>=h).length;
+  return{ko:`키가 ${h} cm 이상인 사람만 탈 수 있는 놀이기구가 있습니다. 다음 학생 중 이 놀이기구를 탈 수 있는 학생은 몇 명일까요?`,vi:`Trò chơi chỉ cho người cao từ ${h} cm trở lên (이상). Trong các bạn dưới đây, mấy bạn được chơi?`,
+   html:`<table class="rt"><tr>${names.map(n=>`<th>${n}</th>`).join('')}</tr><tr>${hs.map(x=>`<td>${x}</td>`).join('')}</tr></table>`,kw:[['키','chiều cao'],['이상','từ … trở lên (tính cả)'],['놀이기구','trò chơi']],kind:'num',ans:c,uk:'명',
+   sol:[`${h} 이상 = cao ${h} cm hoặc hơn (tính cả ${h})`,`Các bạn: ${names.filter((_,i)=>hs[i]>=h).join(', ')} → ${c} bạn`]}}};
+
+/* ---------- 5-2 bài 2: 분수의 곱셈 ---------- */
+const mulF=(a,b)=>red(a[0]*b[0],a[1]*b[1]);
+const mSteps=(a,b)=>{const out=[];if(a[1]>1&&(a[0]>a[1]))out.push(`Đổi hỗn số ra phân số: ${fT(a)} = ${a[0]}/${a[1]}`);if(b[1]>1&&(b[0]>b[1]))out.push(`Đổi hỗn số ra phân số: ${fT(b)} = ${b[0]}/${b[1]}`);
+  out.push(`Tử × tử, mẫu × mẫu: (${a[0]} × ${b[0]}) / (${a[1]} × ${b[1]}) = ${a[0]*b[0]}/${a[1]*b[1]}`);const r=mulF(a,b);if(r[0]!==a[0]*b[0]||r[0]>=r[1])out.push(`Rút gọn: = ${fT(r)}`);return out};
+const B2={
+ frNat(R){const a=properFr(R,2,12),n=R.int(2,9);return{expr:`${FR(a[0],a[1])} × ${n} =`,kind:'frac',ans:mulF(a,[n,1]),ph:FRPH,sol:mSteps(a,[n,1])}},
+ natFr(R){const a=properFr(R,2,12),n=R.int(2,30);return{expr:`${n} × ${FR(a[0],a[1])} =`,kind:'frac',ans:mulF([n,1],a),ph:FRPH,sol:mSteps([n,1],a)}},
+ mixNat(R){const a=mixedFr(R,1,3,2,8),n=R.int(2,6);return{expr:`${fH(a)} × ${n} =`,kind:'frac',ans:mulF(a,[n,1]),ph:FRPH,sol:mSteps(a,[n,1])}},
+ frFr(R){const a=properFr(R,2,10),b=properFr(R,2,10);return{expr:`${FR(a[0],a[1])} × ${FR(b[0],b[1])} =`,kind:'frac',ans:mulF(a,b),ph:FRPH,sol:mSteps(a,b)}},
+ mixMix(R){const a=mixedFr(R,1,2,2,5),b=mixedFr(R,1,2,2,5);return{expr:`${fH(a)} × ${fH(b)} =`,kind:'frac',ans:mulF(a,b),ph:FRPH,sol:mSteps(a,b)}},
+ words:[
+  R=>{const a=properFr(R,2,9),b=properFr(R,2,9);return{ko:`길이가 ${FR(a[0],a[1])} m인 끈의 ${FR(b[0],b[1])}${j(b[0],'를')} 사용했습니다. 사용한 끈은 몇 m일까요?`,vi:`Có sợi dây dài ${FR(a[0],a[1])} m, đã dùng ${FR(b[0],b[1])} sợi dây. Đã dùng bao nhiêu mét?`,kw:[['끈','sợi dây'],['~의','(phân số) của'],['사용했습니다','đã dùng']],kind:'frac',ans:mulF(a,b),uk:'m',ph:FRPH,sol:[`"${FR(b[0],b[1])} của ${FR(a[0],a[1])}" là phép nhân`,...mSteps(a,b)]}},
+  R=>{const a=mixedFr(R,2,4,2,6),n=R.int(2,5);return{ko:`한 시간에 ${fH(a)} km를 걷는 사람이 같은 빠르기로 ${n}시간 동안 걸었습니다. 걸은 거리는 모두 몇 km일까요?`,vi:`Một người đi bộ mỗi giờ ${fH(a)} km. Đi đều trong ${n} giờ thì đi được bao nhiêu km?`,kw:[['한 시간에','mỗi giờ'],['같은 빠르기로','cùng tốc độ'],['동안','trong (thời gian)']],kind:'frac',ans:mulF(a,[n,1]),uk:'km',ph:FRPH,sol:mSteps(a,[n,1])}},
+  R=>{const a=properFr(R,2,6),k=R.int(3,6),N=a[1]*k;return{ko:`우리 반 학생 ${N}명 중에서 ${FR(a[0],a[1])}${j(a[0],'는')} 여학생입니다. 우리 반 여학생은 몇 명일까요?`,vi:`Lớp có ${N} học sinh, trong đó ${FR(a[0],a[1])} là nữ. Lớp có bao nhiêu bạn nữ?`,kw:[['중에서','trong số'],['여학생','học sinh nữ']],kind:'num',ans:N*a[0]/a[1],uk:'명',sol:[`${N} × ${a[0]}/${a[1]} = ${N} ÷ ${a[1]} × ${a[0]}`,`= ${k} × ${a[0]} = ${k*a[0]} (bạn)`]}},
+  R=>{const a=properFr(R,2,5),b=properFr(R,2,5);return{ko:`우리 반 학생의 ${FR(a[0],a[1])}${j(a[0],'는')} 남학생이고, 남학생의 ${FR(b[0],b[1])}${j(b[0],'는')} 안경을 썼습니다. 안경을 쓴 남학생은 우리 반 전체의 몇 분의 몇일까요?`,vi:`${FR(a[0],a[1])} số học sinh của lớp là nam; ${FR(b[0],b[1])} số bạn nam đeo kính. Bạn nam đeo kính chiếm mấy phần của cả lớp?`,kw:[['남학생','học sinh nam'],['안경을 썼습니다','đeo kính'],['전체의','của cả (lớp)']],kind:'frac',ans:mulF(a,b),ph:FRPH,sol:[`Phần của phần → nhân: ${a[0]}/${a[1]} × ${b[0]}/${b[1]}`,...mSteps(a,b)]}}]};
+
+/* ---------- 5-2 bài 3: 합동과 대칭 ---------- */
+function congSVG(lab){const T=(x,y,s)=>`<text x="${x}" y="${y}" text-anchor="middle">${s}</text>`;
+  return `<svg class="shape" viewBox="0 0 330 160" role="img" aria-label="hai tam giác bằng nhau"><polygon points="60,30 20,130 150,130" class="s"/><polygon points="270,130 310,30 180,30" class="s"/>
+   ${T(60,22,'ㄱ')}${T(10,145,'ㄴ')}${T(160,145,'ㄷ')}${T(270,150,'ㄹ')}${T(318,24,'ㅁ')}${T(172,24,'ㅂ')}${lab}</svg>`}
+const SHAPES3=[['정삼각형',3,'tam giác đều',false,true],['정사각형',4,'hình vuông',true,true],['정오각형',5,'ngũ giác đều',false,true],['정육각형',6,'lục giác đều',true,true],['정팔각형',8,'bát giác đều',true,true],['직사각형',2,'hình chữ nhật',true,true],['마름모',2,'hình thoi',true,true],['평행사변형',0,'hình bình hành',true,false]];
+const B3={
+ congSide(R){let a,b,c;do{a=R.int(4,12);b=R.int(5,14);c=R.int(5,14)}while(a+b<=c||a+c<=b||b+c<=a||a===b||b===c||a===c);
+  // ㄱㄴ=a, ㄴㄷ=b, ㄷㄱ=c ; ㄹ↔ㄱ, ㅁ↔ㄴ, ㅂ↔ㄷ
+  const [q,ans,cor]=R.pick([['ㄹㅁ',a,'ㄱㄴ'],['ㅁㅂ',b,'ㄴㄷ'],['ㄹㅂ',c,'ㄱㄷ']]);
+  const lab=`<text x="28" y="78">${a} cm</text><text x="85" y="150" text-anchor="middle">${b} cm</text><text x="112" y="74">${c} cm</text>`;
+  return{ko:`두 삼각형은 서로 합동입니다. 변 ${q}의 길이는 몇 cm일까요?`,vi:`Hai tam giác bằng nhau (합동). Cạnh ${q} dài bao nhiêu cm?`,html:congSVG(lab),kw:[['합동','bằng nhau (trùng khít)'],['변','cạnh'],['대응변','cạnh tương ứng']],kind:'num',ans,uk:'cm',
+   sol:[`Đỉnh tương ứng (대응점): ㄱ↔ㄹ, ㄴ↔ㅁ, ㄷ↔ㅂ`,`Cạnh ${q} tương ứng với cạnh ${cor} → ${ans} cm`]}},
+ congAngle(R){const B=R.pick([40,45,50,55,60,65,70]),C=R.pick([30,35,40,45,50,55]);const A=180-B-C;
+  const lab=`<text x="30" y="122">${B}°</text><text x="128" y="122">${C}°</text>`;
+  return{ko:`두 삼각형은 서로 합동입니다. 각 ㅂㄹㅁ의 크기는 몇 도일까요?`,vi:`Hai tam giác bằng nhau. Góc ㅂㄹㅁ (góc ở đỉnh ㄹ) bằng bao nhiêu độ?`,html:congSVG(lab),kw:[['합동','bằng nhau'],['각','góc'],['몇 도','bao nhiêu độ']],kind:'num',ans:A,uk:'°',
+   sol:[`Góc ở ㄹ tương ứng với góc ở ㄱ`,`Tổng ba góc tam giác = 180°: 180 − ${B} − ${C} = ${A}°`]}},
+ axes(R){const s=R.pick(SHAPES3.filter(x=>x[1]));return{ko:`${s[0]}의 대칭축은 모두 몇 개일까요?`,vi:`${s[2][0].toUpperCase()+s[2].slice(1)} có tất cả mấy trục đối xứng?`,kw:[['대칭축','trục đối xứng']],kind:'num',ans:s[1],uk:'개',
+   sol:[s[0].startsWith('정')?`Đa giác đều có số trục đối xứng bằng số cạnh: ${s[1]}`:`${s[0]} có 2 trục đối xứng`]}},
+ pointSym(R){const s=R.pick(SHAPES3);return{ko:`${s[0]}${pAfter(s[0])} 점대칭도형입니까?`,vi:`${s[2][0].toUpperCase()+s[2].slice(1)} có phải hình đối xứng tâm không?`,kw:[['점대칭도형','hình đối xứng tâm (xoay 180° trùng khít)']],kind:'choice',opts:YN,optVi:YNV,ans:s[3]?'예':'아니요',
+   sol:[`Thử xoay hình 180° quanh tâm: ${s[3]?'trùng khít → 예':'không trùng khít → 아니요'}`]}},
+ lineSym(R){const s=R.pick(SHAPES3);return{ko:`${s[0]}${pAfter(s[0])} 선대칭도형입니까?`,vi:`${s[2][0].toUpperCase()+s[2].slice(1)} có phải hình đối xứng trục không?`,kw:[['선대칭도형','hình đối xứng trục (gập đôi trùng khít)']],kind:'choice',opts:YN,optVi:YNV,ans:s[4]?'예':'아니요',
+   sol:[`Thử gập đôi theo một đường thẳng: ${s[4]?'có cách gập trùng khít → 예':'không có cách gập nào trùng khít → 아니요'}`]}},
+ pointDist(R){const x=R.int(3,15);return{ko:`점대칭도형에서 대칭의 중심 ㅇ부터 점 ㄱ까지의 거리가 ${x} cm입니다. 점 ㄱ과 점 ㄱ의 대응점 사이의 거리는 몇 cm일까요?`,vi:`Trong hình đối xứng tâm, từ tâm ㅇ đến điểm ㄱ dài ${x} cm. Khoảng cách giữa ㄱ và điểm tương ứng của nó là bao nhiêu cm?`,kw:[['대칭의 중심','tâm đối xứng'],['대응점','điểm tương ứng'],['거리','khoảng cách']],kind:'num',ans:2*x,uk:'cm',
+   sol:[`Tâm đối xứng nằm chính giữa hai điểm tương ứng`,`${x} × 2 = ${2*x} (cm)`]}}};
+
+/* ---------- 5-2 bài 4: 소수의 곱셈 ---------- */
+const dfmt=(n,p)=>{let s=(n/10**p).toFixed(p);if(s.includes('.'))s=s.replace(/0+$/,'').replace(/\.$/,'');return s};
+const decInt=(R,p)=>{let a;do{a=R.int(p===1?2:11,p===1?99:999)}while(a%10===0);return a};
+const dSteps=(a,pa,b,pb)=>[`Tính như số tự nhiên: ${a} × ${b} = ${a*b}`,`Phần thập phân có tất cả ${pa+pb} chữ số → ${dfmt(a*b,pa+pb)}`];
+const B4={
+ decNat(R){const p=R.int(1,2),a=decInt(R,p),n=R.int(2,9);return{expr:`${dfmt(a,p)} × ${n} =`,kind:'dec',ans:+dfmt(a*n,p),ph:'vd: 2.5',sol:dSteps(a,p,n,0)}},
+ natDec(R){const p=R.int(1,2),a=decInt(R,p),n=R.int(2,30);return{expr:`${n} × ${dfmt(a,p)} =`,kind:'dec',ans:+dfmt(a*n,p),ph:'vd: 2.5',sol:dSteps(n,0,a,p)}},
+ decDec(R){const pa=1,pb=R.int(1,2),a=decInt(R,pa),b=decInt(R,pb);return{expr:`${dfmt(a,pa)} × ${dfmt(b,pb)} =`,kind:'dec',ans:+dfmt(a*b,pa+pb),ph:'vd: 2.5',sol:dSteps(a,pa,b,pb)}},
+ shift(R){const a=decInt(R,2),t=R.pick([10,100,1000,0.1,0.01]);const ans=t>=1?+dfmt(a*t,2):+dfmt(a,2+(t===0.1?1:2));
+  return{expr:`${dfmt(a,2)} × ${t} =`,kind:'dec',ans,ph:'vd: 2.5',sol:[t>=1?`Nhân ${t}: dời dấu chấm sang phải ${String(t).length-1} chữ số`:`Nhân ${t}: dời dấu chấm sang trái ${t===0.1?1:2} chữ số`,`= ${ans}`]}},
+ words:[
+  R=>{const x=decInt(R,1),n=R.int(3,9);return{ko:`우유가 한 병에 ${dfmt(x,1)} L씩 들어 있습니다. ${n}병에 들어 있는 우유는 모두 몇 L일까요?`,vi:`Mỗi chai có ${dfmt(x,1)} lít sữa. ${n} chai có tất cả bao nhiêu lít?`,kw:[['한 병에','mỗi chai'],['씩','mỗi'],['모두','tất cả']],kind:'dec',ans:+dfmt(x*n,1),uk:'L',ph:'vd: 2.5',sol:[`${dfmt(x,1)} × ${n}`,...dSteps(x,1,n,0)]}},
+  R=>{const x=decInt(R,1),y=decInt(R,1);return{ko:`1 m의 무게가 ${dfmt(x,1)} kg인 철근이 있습니다. 이 철근 ${dfmt(y,1)} m의 무게는 몇 kg일까요?`,vi:`Thanh thép nặng ${dfmt(x,1)} kg mỗi mét. ${dfmt(y,1)} m thép nặng bao nhiêu kg?`,kw:[['무게','cân nặng'],['철근','thanh thép']],kind:'dec',ans:+dfmt(x*y,2),uk:'kg',ph:'vd: 2.5',sol:[`${dfmt(x,1)} × ${dfmt(y,1)}`,...dSteps(x,1,y,1)]}},
+  R=>{const w=R.int(28,45),t=R.pick([12,13,14,15,16,18,21,22,24]);return{ko:`민수의 몸무게는 ${w} kg이고, 아버지의 몸무게는 민수 몸무게의 ${dfmt(t,1)}배입니다. 아버지의 몸무게는 몇 kg일까요?`,vi:`Minsu nặng ${w} kg. Bố nặng gấp ${dfmt(t,1)} lần Minsu. Bố nặng bao nhiêu kg?`,kw:[['몸무게','cân nặng'],['배','gấp … lần']],kind:'dec',ans:+dfmt(w*t,1),uk:'kg',ph:'vd: 2.5',sol:[`${w} × ${dfmt(t,1)}`,...dSteps(w,0,t,1)]}}]};
+
+/* ---------- 5-2 bài 5: 직육면체 ---------- */
+function boxSVG(a,b,c){const T=(x,y,s,an='middle')=>`<text x="${x}" y="${y}" text-anchor="${an}">${s}</text>`,L=(x1,y1,x2,y2,h)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${h?'h':'e'}"/>`;
+  return `<svg class="shape" viewBox="0 0 300 160" role="img" aria-label="hình hộp chữ nhật"><polygon points="40,50 190,50 240,15 240,95 190,130 40,130" class="s"/>
+  ${L(40,50,190,50)}${L(190,50,190,130)}${L(40,50,90,15)}${L(90,15,240,15)}${L(190,50,240,15)}${L(90,15,90,95,1)}${L(90,95,240,95,1)}${L(40,130,90,95,1)}
+  ${a?T(115,148,a)+T(34,95,b,'end')+T(226,120,c,'start'):''}</svg>`}
+const B5={
+ counts(R){const [w,n,v,p]=R.pick([['면',6,'mặt','은'],['모서리',12,'cạnh','는'],['꼭짓점',8,'đỉnh','은']]);return{ko:`직육면체의 ${w}${p} 모두 몇 개일까요?`,vi:`Hình hộp chữ nhật có tất cả mấy ${v}?`,kw:[['면','mặt'],['모서리','cạnh'],['꼭짓점','đỉnh']],kind:'num',ans:n,uk:'개',sol:[`Hình hộp chữ nhật: 6 mặt, 12 cạnh, 8 đỉnh`]}},
+ hidden(R){const [w,n,v,p]=R.pick([['보이지 않는 모서리',3,'cạnh không nhìn thấy (nét đứt)','는'],['보이지 않는 꼭짓점',1,'đỉnh không nhìn thấy','은'],['보이는 면',3,'mặt nhìn thấy','은'],['보이는 모서리',9,'cạnh nhìn thấy','는'],['보이는 꼭짓점',7,'đỉnh nhìn thấy','은']]);
+  return{ko:`직육면체의 겨냥도에서 ${w}${p} 몇 개일까요?`,vi:`Trên hình vẽ phối cảnh (겨냥도) của hình hộp, có mấy ${v}?`,html:boxSVG(),kw:[['겨냥도','hình vẽ phối cảnh'],['보이지 않는','không nhìn thấy'],['보이는','nhìn thấy']],kind:'num',ans:n,uk:'개',
+   sol:[`Nét đứt = không nhìn thấy: 3 cạnh, 1 đỉnh. Nhìn thấy: 9 cạnh, 7 đỉnh, 3 mặt`]}},
+ edgeSum(R){const a=R.int(4,15),b=R.int(3,12),c=R.int(3,10);return{ko:`직육면체의 모든 모서리 길이의 합은 몇 cm일까요?`,vi:`Tổng độ dài tất cả các cạnh của hình hộp chữ nhật là bao nhiêu cm?`,html:boxSVG(a+' cm',b+' cm',c+' cm'),kw:[['모든 모서리','tất cả các cạnh'],['합','tổng']],kind:'num',ans:4*(a+b+c),uk:'cm',
+   sol:[`Mỗi độ dài có 4 cạnh bằng nhau`,`(${a} + ${b} + ${c}) × 4 = ${4*(a+b+c)} (cm)`]}},
+ cubeRev(R){const s=R.int(3,15);return{ko:`정육면체의 모든 모서리 길이의 합이 ${12*s} cm입니다. 한 모서리의 길이는 몇 cm일까요?`,vi:`Tổng độ dài các cạnh của hình lập phương là ${12*s} cm. Mỗi cạnh dài bao nhiêu cm?`,kw:[['정육면체','hình lập phương'],['한 모서리','một cạnh']],kind:'num',ans:s,uk:'cm',sol:[`Hình lập phương có 12 cạnh bằng nhau`,`${12*s} ÷ 12 = ${s} (cm)`]}},
+ relation(R){const [w,n,v,p]=R.pick([['한 면과 평행한 면',1,'mặt song song với một mặt','은'],['한 면과 수직인 면',4,'mặt vuông góc với một mặt','은'],['한 꼭짓점에서 만나는 모서리',3,'cạnh gặp nhau tại một đỉnh','는'],['한 꼭짓점에서 만나는 면',3,'mặt gặp nhau tại một đỉnh','은']]);
+  return{ko:`직육면체에서 ${w}${p} 모두 몇 개일까요?`,vi:`Trong hình hộp chữ nhật, có mấy ${v}?`,kw:[['평행한','song song'],['수직인','vuông góc'],['만나는','gặp nhau']],kind:'num',ans:n,uk:'개',sol:[`Mỗi mặt có 1 mặt song song (đối diện) và 4 mặt vuông góc; mỗi đỉnh có 3 cạnh, 3 mặt gặp nhau`]}}};
+
+/* ---------- 5-2 bài 6: 평균과 가능성 ---------- */
+const EVENTS=[['주사위를 한 번 굴릴 때 7의 눈이 나올','Gieo xúc xắc một lần, ra mặt 7 chấm',0],['동전을 한 번 던질 때 그림 면이 나올','Tung đồng xu một lần, ra mặt hình',1],
+ ['흰 공만 3개 들어 있는 주머니에서 공 1개를 꺼낼 때 흰 공일','Túi chỉ có 3 bóng trắng, lấy 1 bóng ra là bóng trắng',2],['검은 공만 4개 들어 있는 주머니에서 공 1개를 꺼낼 때 흰 공일','Túi chỉ có 4 bóng đen, lấy ra được bóng trắng',0],
+ ['빨간 공 1개와 파란 공 1개가 들어 있는 주머니에서 공 1개를 꺼낼 때 빨간 공일','Túi có 1 bóng đỏ và 1 bóng xanh, lấy ra bóng đỏ',1],['주사위를 한 번 굴릴 때 6 이하의 눈이 나올','Gieo xúc xắc một lần, ra số chấm nhỏ hơn hoặc bằng 6',2],
+ ['주사위를 한 번 굴릴 때 짝수의 눈이 나올','Gieo xúc xắc một lần, ra số chấm chẵn',1],['1월 다음에 2월이 올','Sau tháng 1 là tháng 2',2]];
+const CH=['불가능하다','반반이다','확실하다'],CHV=['không thể','một nửa','chắc chắn'],CHN=[[0,1],[1,2],[1,1]];
+const B6={
+ avg(R){const n=R.int(4,5),m=R.int(25,80);let d;do{d=Array.from({length:n-1},()=>R.int(-12,12));}while(Math.abs(d.reduce((a,b)=>a+b,0))>12);d.push(-d.reduce((a,b)=>a+b,0));const v=d.map(x=>m+x);const nm=R.pick(NAMES);
+  return{ko:`${nm[0]}이가 ${n}일 동안 줄넘기를 한 횟수입니다. 하루 평균 몇 회 했을까요?`,vi:`Số lần nhảy dây của ${nm[1]} trong ${n} ngày. Trung bình mỗi ngày nhảy bao nhiêu lần?`,html:`<table class="rt"><tr>${v.map((_,i)=>`<th>${i+1}일</th>`).join('')}</tr><tr>${v.map(x=>`<td>${x}</td>`).join('')}</tr></table>`,kw:[['평균','trung bình'],['하루','một ngày'],['횟수','số lần']],kind:'num',ans:m,uk:'회',
+   sol:[`Trung bình = tổng ÷ số ngày`,`(${v.join(' + ')}) ÷ ${n} = ${m*n} ÷ ${n} = ${m}`]}},
+ missing(R){const m=R.int(30,45),v=[m+R.int(-5,5),m+R.int(-5,5),m+R.int(-5,5)],x=4*m-v[0]-v[1]-v[2];if(x<20)return B6.missing(R);const nm=R.shuffle(['지민','서준','하은','도현']);
+  return{ko:`네 사람의 몸무게의 평균은 ${m} kg입니다. ${nm[0]} ${v[0]} kg, ${nm[1]} ${v[1]} kg, ${nm[2]} ${v[2]} kg일 때, ${nm[3]}의 몸무게는 몇 kg일까요?`,vi:`Cân nặng trung bình của 4 người là ${m} kg. ${nm[0]} ${v[0]} kg, ${nm[1]} ${v[1]} kg, ${nm[2]} ${v[2]} kg. ${nm[3]} nặng bao nhiêu kg?`,kw:[['평균','trung bình'],['몸무게','cân nặng']],kind:'num',ans:x,uk:'kg',
+   sol:[`Tổng 4 người = trung bình × 4 = ${m} × 4 = ${4*m}`,`${nm[3]} = ${4*m} − ${v[0]} − ${v[1]} − ${v[2]} = ${x} (kg)`]}},
+ total(R){const n=R.int(4,8),m=R.int(130,150);return{ko:`한 모둠 학생 ${n}명의 키의 평균은 ${m} cm입니다. 이 모둠 학생들의 키의 합은 몇 cm일까요?`,vi:`Chiều cao trung bình của ${n} bạn trong nhóm là ${m} cm. Tổng chiều cao của cả nhóm là bao nhiêu cm?`,kw:[['평균','trung bình'],['합','tổng']],kind:'num',ans:n*m,uk:'cm',sol:[`Tổng = trung bình × số người`,`${m} × ${n} = ${m*n} (cm)`]}},
+ chance(R){const e=R.pick(EVENTS);return{ko:`${e[0]} 가능성을 말로 표현하면 어느 것일까요?`,vi:`${e[1]}: khả năng là gì?`,kw:[['가능성','khả năng']],kind:'choice',opts:CH,optVi:CHV,ans:CH[e[2]],sol:[`${CH[e[2]]} (${CHV[e[2]]})`]}},
+ chanceNum(R){const e=R.pick(EVENTS);return{ko:`${e[0]} 가능성을 수로 표현해 보세요.`,vi:`${e[1]}: viết khả năng thành số (0, 1/2 hoặc 1).`,kw:[['가능성','khả năng'],['수로','bằng số']],kind:'frac',ans:CHN[e[2]],ph:'0, 1/2 hoặc 1',sol:[`불가능하다 = 0, 반반이다 = 1/2, 확실하다 = 1`,`→ ${CH[e[2]]} = ${fT(CHN[e[2]])}`]}}};
+
 /* ---------- dựng đề: 9 câu bài chính + 6 câu ôn ---------- */
 const POOL={
- 1:[U1expr,U1expr,U1unknown,R=>U1word(R)],
- 2:['div','mul','commonDiv','gcd','lcm','commonMul','isMul','gcdWord','lcmWord'].map(k=>R=>U2[k](R)),
- 3:[U3.table,U3.reverse,...U3.words],
- 4:['equiv','reduce','common','commonNum','cmp','dec','pizza','milk'].map(k=>R=>U4[k](R)),
- 5:[U5.add,U5.sub,U5.addMixed,U5.subMixed,U5.unknown,...U5.words],
- 6:[U6.regPerim,U6.rectPerim,R=>U6.area(R),U6.areaRev,U6.unitConv,U6.rectPerimRev,...U6.words]};
+ a1:[U1expr,U1expr,U1unknown,R=>U1word(R)],
+ a2:['div','mul','commonDiv','gcd','lcm','commonMul','isMul','gcdWord','lcmWord'].map(k=>R=>U2[k](R)),
+ a3:[U3.table,U3.reverse,...U3.words],
+ a4:['equiv','reduce','common','commonNum','cmp','dec','pizza','milk'].map(k=>R=>U4[k](R)),
+ a5:[U5.add,U5.sub,U5.addMixed,U5.subMixed,U5.unknown,...U5.words],
+ a6:[U6.regPerim,U6.rectPerim,R=>U6.area(R),U6.areaRev,U6.unitConv,U6.rectPerimRev,...U6.words],
+ b1:['count','inRange','round','round','boat','coins','ride'].map(k=>R=>B1[k](R)),
+ b2:[B2.frNat,B2.natFr,B2.mixNat,B2.frFr,B2.mixMix,...B2.words],
+ b3:['congSide','congAngle','axes','pointSym','lineSym','pointDist'].map(k=>R=>B3[k](R)),
+ b4:[B4.decNat,B4.natDec,B4.decDec,B4.shift,...B4.words],
+ b5:['counts','hidden','edgeSum','cubeRev','relation'].map(k=>R=>B5[k](R)),
+ b6:['avg','missing','total','chance','chanceNum'].map(k=>R=>B6[k](R))};
 const MAIN={
- 1:R=>[U1expr(R),U1expr(R),U1expr(R),U1expr(R),U1unknown(R),...R.shuffle(WK).slice(0,4).map(k=>U1word(R,k))],
- 2:R=>['div','mul','commonDiv','gcd','lcm','commonMul','isMul','gcdWord','lcmWord'].map(k=>U2[k](R)),
- 3:R=>[U3.table(R),U3.table(R),U3.reverse(R),...R.shuffle(U3.words).slice(0,6).map(f=>f(R))],
- 4:R=>['equiv','reduce','reduce','common','commonNum','cmp','dec','pizza','milk'].map(k=>U4[k](R)),
- 5:R=>[U5.add(R),U5.sub(R),U5.addMixed(R),U5.subMixed(R),U5.unknown(R),...R.shuffle(U5.words).map(f=>f(R))],
- 6:R=>[U6.regPerim(R),U6.rectPerim(R),...R.shuffle(['rect','para','tri','rhombus','trap']).slice(0,3).map(t=>U6.area(R,t)),U6.areaRev(R),U6.unitConv(R),U6.rectPerimRev(R),R.pick(U6.words)(R)],
- 0:R=>[2,3,4,5,6,...R.shuffle([3,4,5,6]).slice(0,4)].map(u=>R.pick(POOL[u])(R))};
+ a1:R=>[U1expr(R),U1expr(R),U1expr(R),U1expr(R),U1unknown(R),...R.shuffle(WK).slice(0,4).map(k=>U1word(R,k))],
+ a2:R=>['div','mul','commonDiv','gcd','lcm','commonMul','isMul','gcdWord','lcmWord'].map(k=>U2[k](R)),
+ a3:R=>[U3.table(R),U3.table(R),U3.reverse(R),...R.shuffle(U3.words).slice(0,6).map(f=>f(R))],
+ a4:R=>['equiv','reduce','reduce','common','commonNum','cmp','dec','pizza','milk'].map(k=>U4[k](R)),
+ a5:R=>[U5.add(R),U5.sub(R),U5.addMixed(R),U5.subMixed(R),U5.unknown(R),...R.shuffle(U5.words).map(f=>f(R))],
+ a6:R=>[U6.regPerim(R),U6.rectPerim(R),...R.shuffle(['rect','para','tri','rhombus','trap']).slice(0,3).map(t=>U6.area(R,t)),U6.areaRev(R),U6.unitConv(R),U6.rectPerimRev(R),R.pick(U6.words)(R)],
+ b1:R=>['count','count','inRange','round','round','round','boat','coins','ride'].map(k=>B1[k](R)),
+ b2:R=>[B2.frNat(R),B2.natFr(R),B2.mixNat(R),B2.frFr(R),B2.mixMix(R),...B2.words.map(f=>f(R))],
+ b3:R=>['congSide','congSide','congAngle','axes','axes','pointSym','lineSym','pointSym','pointDist'].map(k=>B3[k](R)),
+ b4:R=>[B4.decNat(R),B4.natDec(R),B4.decDec(R),B4.decDec(R),B4.shift(R),B4.shift(R),...B4.words.map(f=>f(R))],
+ b5:R=>['counts','counts','hidden','hidden','edgeSum','edgeSum','cubeRev','relation','relation'].map(k=>B5[k](R)),
+ b6:R=>['avg','avg','missing','missing','total','chance','chance','chanceNum','chanceNum'].map(k=>B6[k](R)),
+ a0:R=>['a2','a3','a4','a5','a6',...R.shuffle(['a3','a4','a5','a6']).slice(0,4)].map(u=>R.pick(POOL[u])(R)),
+ b0:R=>['b1','b2','b3','b4','b5','b6',...R.shuffle(['b1','b2','b4','b6']).slice(0,3)].map(u=>R.pick(POOL[u])(R))};
+function prevOf(k){const book=k[0];if(k[1]==='0')return book==='a'?['a4','a5','a6']:orderOf('b');
+  const ord=orderOf(book),l=ord.slice(0,ord.indexOf(k)).filter(x=>x!=='a1');
+  if(book==='b')l.push('a4','a5','a6');return l.length?l:['a1']}
 function buildSet(u,key){const R=mk(mulberry(hash('woobin|'+u+'|'+key)));
-  const main=MAIN[u](R).map(p=>({...p,sec:'M'}));
-  const prev=u===0?[4,5,6]:u<=2?[1]:Array.from({length:u-2},(_,i)=>i+2);
+  const main=MAIN[u](R).map(p=>({...p,sec:'M'})),prev=prevOf(u);
   const rev=[U1expr(R),U1expr(R),U1word(R),...[0,1,2].map(()=>R.pick(POOL[R.pick(prev)])(R))].map(p=>({...p,sec:'R'}));
   return[...main,...rev].map((p,i)=>({...p,id:'q'+i}))}
 
 /* ---------- phần giải thích cho mẹ ---------- */
 const GUIDE={
- 1:`<p>Thứ tự tính: <b>( ) trước</b> → <b>× ÷</b> → <b>+ −</b>. Phép cùng loại thì làm từ trái sang phải.</p><p>Ví dụ: 24 + 14 × 9 − 10 = 24 + 126 − 10 = 140.</p><p>Bài có lời văn: con phải viết <b>một phép tính gộp</b> (하나의 식), nhớ đặt ngoặc khi cần.</p><p>Từ khóa: 혼합 계산 (tính hỗn hợp), 괄호 (dấu ngoặc), 식 (phép tính), 답 (đáp số).</p>`,
- 2:`<p><b>약수 (ước)</b>: số chia hết số đó. Ước của 12 tìm theo cặp: 1×12, 2×6, 3×4 → 1, 2, 3, 4, 6, 12.</p><p><b>배수 (bội)</b>: nhân số đó với 1, 2, 3… Bội của 4: 4, 8, 12…</p><p><b>공약수 / 최대공약수</b>: ước chung / ước chung lớn nhất (ƯCLN). <b>공배수 / 최소공배수</b>: bội chung / bội chung nhỏ nhất (BCNN).</p><p>Bài lời văn: "chia cho nhiều bạn nhất, không thừa" (최대한 많은, 남김없이) → <b>ƯCLN</b>. "Lần tiếp theo cùng lúc" (다음번에 동시에) → <b>BCNN</b>.</p>`,
- 3:`<p>Hai đại lượng thay đổi <b>cùng nhau</b> theo một quy luật gọi là <b>대응 관계</b> (quan hệ tương ứng). Ví dụ: số xe ba bánh (□) và số bánh xe (△): △ = □ × 3.</p><p>Cách làm: nhìn bảng, xem △ có được từ □ bằng cách <b>nhân, cộng hay trừ</b> mấy. Thử với 2–3 cột cho chắc rồi viết quy luật thành phép tính (식).</p><p>Muốn tìm □ khi biết △: làm phép <b>ngược lại</b> (nhân thì chia, cộng thì trừ).</p>`,
- 4:`<p><b>크기가 같은 분수</b> (phân số bằng nhau): nhân hoặc chia cả tử và mẫu với cùng một số: 2/3 = 4/6 = 8/12.</p><p><b>약분</b> (rút gọn): chia cả tử và mẫu cho ước chung. Chia cho <b>ƯCLN</b> là ra ngay <b>기약분수</b> (phân số tối giản).</p><p><b>통분</b> (quy đồng): đưa hai phân số về cùng mẫu; dùng <b>BCNN</b> của hai mẫu làm <b>공통분모</b> (mẫu chung).</p><p>So sánh phân số: quy đồng rồi so tử. Đổi ra số thập phân (소수): đổi mẫu thành 10 hoặc 100: 3/5 = 6/10 = 0.6.</p><p>Trong app: gõ phân số dạng <b>2/3</b>.</p>`,
- 5:`<p>Cộng, trừ phân số <b>khác mẫu</b>: <b>quy đồng trước</b>, cộng/trừ tử số, giữ mẫu, cuối cùng <b>rút gọn</b>. Ví dụ: 1/2 + 1/3 = 3/6 + 2/6 = 5/6.</p><p>Kết quả lớn hơn 1 thì viết <b>hỗn số</b> (대분수): 7/6 = 1 1/6.</p><p>Hỗn số: phần nguyên cộng phần nguyên, phân số cộng phân số. Trừ mà phân số không đủ thì <b>mượn 1</b> từ phần nguyên (1 = 6/6). Cách chắc ăn: đổi hỗn số ra phân số (가분수) rồi tính.</p><p>Trong app: gõ <b>2/3</b> hoặc hỗn số <b>1 2/3</b> (có dấu cách).</p>`,
- 6:`<p><b>둘레</b> (chu vi) = tổng các cạnh. Hình chữ nhật: (가로 + 세로) × 2. Đa giác đều (정다각형): cạnh × số cạnh.</p><p><b>넓이</b> (diện tích), đơn vị <b>cm²</b> (đọc 제곱센티미터):</p><ul><li>직사각형 (chữ nhật) = 가로 × 세로</li><li>정사각형 (vuông) = cạnh × cạnh</li><li>평행사변형 (bình hành) = 밑변 × 높이</li><li>삼각형 (tam giác) = 밑변 × 높이 ÷ 2</li><li>마름모 (thoi) = đường chéo × đường chéo ÷ 2</li><li>사다리꼴 (thang) = (윗변 + 아랫변) × 높이 ÷ 2</li></ul><p>Đổi đơn vị: 1 m² = 10000 cm²; 1 km² = 1000000 m².</p>`,
- 0:`<p>Tổng ôn cả 6 bài của sách 5-1. Câu nào con sai, mẹ chọn lại bài đó ở mục <b>Lộ trình</b> để xem phần giải thích và cho con luyện thêm.</p>`};
+ a1:`<p>Thứ tự tính: <b>( ) trước</b> → <b>× ÷</b> → <b>+ −</b>. Phép cùng loại thì làm từ trái sang phải.</p><p>Ví dụ: 24 + 14 × 9 − 10 = 24 + 126 − 10 = 140.</p><p>Bài có lời văn: con phải viết <b>một phép tính gộp</b> (하나의 식), nhớ đặt ngoặc khi cần.</p><p>Từ khóa: 혼합 계산 (tính hỗn hợp), 괄호 (dấu ngoặc), 식 (phép tính), 답 (đáp số).</p>`,
+ a2:`<p><b>약수 (ước)</b>: số chia hết số đó. Ước của 12 tìm theo cặp: 1×12, 2×6, 3×4 → 1, 2, 3, 4, 6, 12.</p><p><b>배수 (bội)</b>: nhân số đó với 1, 2, 3… Bội của 4: 4, 8, 12…</p><p><b>공약수 / 최대공약수</b>: ước chung / ước chung lớn nhất (ƯCLN). <b>공배수 / 최소공배수</b>: bội chung / bội chung nhỏ nhất (BCNN).</p><p>Bài lời văn: "chia cho nhiều bạn nhất, không thừa" (최대한 많은, 남김없이) → <b>ƯCLN</b>. "Lần tiếp theo cùng lúc" (다음번에 동시에) → <b>BCNN</b>.</p>`,
+ a3:`<p>Hai đại lượng thay đổi <b>cùng nhau</b> theo một quy luật gọi là <b>대응 관계</b> (quan hệ tương ứng). Ví dụ: số xe ba bánh (□) và số bánh xe (△): △ = □ × 3.</p><p>Cách làm: nhìn bảng, xem △ có được từ □ bằng cách <b>nhân, cộng hay trừ</b> mấy. Thử với 2–3 cột cho chắc rồi viết quy luật thành phép tính (식).</p><p>Muốn tìm □ khi biết △: làm phép <b>ngược lại</b> (nhân thì chia, cộng thì trừ).</p>`,
+ a4:`<p><b>크기가 같은 분수</b> (phân số bằng nhau): nhân hoặc chia cả tử và mẫu với cùng một số: 2/3 = 4/6 = 8/12.</p><p><b>약분</b> (rút gọn): chia cả tử và mẫu cho ước chung. Chia cho <b>ƯCLN</b> là ra ngay <b>기약분수</b> (phân số tối giản).</p><p><b>통분</b> (quy đồng): đưa hai phân số về cùng mẫu; dùng <b>BCNN</b> của hai mẫu làm <b>공통분모</b> (mẫu chung).</p><p>So sánh phân số: quy đồng rồi so tử. Đổi ra số thập phân (소수): đổi mẫu thành 10 hoặc 100: 3/5 = 6/10 = 0.6.</p><p>Trong app: gõ phân số dạng <b>2/3</b>.</p>`,
+ a5:`<p>Cộng, trừ phân số <b>khác mẫu</b>: <b>quy đồng trước</b>, cộng/trừ tử số, giữ mẫu, cuối cùng <b>rút gọn</b>. Ví dụ: 1/2 + 1/3 = 3/6 + 2/6 = 5/6.</p><p>Kết quả lớn hơn 1 thì viết <b>hỗn số</b> (대분수): 7/6 = 1 1/6.</p><p>Hỗn số: phần nguyên cộng phần nguyên, phân số cộng phân số. Trừ mà phân số không đủ thì <b>mượn 1</b> từ phần nguyên (1 = 6/6). Cách chắc ăn: đổi hỗn số ra phân số (가분수) rồi tính.</p><p>Trong app: gõ <b>2/3</b> hoặc hỗn số <b>1 2/3</b> (có dấu cách).</p>`,
+ a6:`<p><b>둘레</b> (chu vi) = tổng các cạnh. Hình chữ nhật: (가로 + 세로) × 2. Đa giác đều (정다각형): cạnh × số cạnh.</p><p><b>넓이</b> (diện tích), đơn vị <b>cm²</b> (đọc 제곱센티미터):</p><ul><li>직사각형 (chữ nhật) = 가로 × 세로</li><li>정사각형 (vuông) = cạnh × cạnh</li><li>평행사변형 (bình hành) = 밑변 × 높이</li><li>삼각형 (tam giác) = 밑변 × 높이 ÷ 2</li><li>마름모 (thoi) = đường chéo × đường chéo ÷ 2</li><li>사다리꼴 (thang) = (윗변 + 아랫변) × 높이 ÷ 2</li></ul><p>Đổi đơn vị: 1 m² = 10000 cm²; 1 km² = 1000000 m².</p>`,
+ a0:`<p>Tổng ôn cả 6 bài của sách 5-1. Câu nào con sai, mẹ chọn lại bài đó ở mục <b>Lộ trình</b> để xem phần giải thích và cho con luyện thêm.</p>`,
+ b1:`<p><b>이상</b> = lớn hơn hoặc bằng (tính cả số đó). <b>이하</b> = nhỏ hơn hoặc bằng (tính cả). <b>초과</b> = lớn hơn (không tính). <b>미만</b> = nhỏ hơn (không tính).</p><p>Ví dụ: "10 이상 15 미만" là 10, 11, 12, 13, 14.</p><p>Làm tròn (어림하기) đến một hàng: <b>올림</b> = phần sau khác 0 thì tăng lên (dùng khi "ít nhất" phải đủ, như số chuyến xe). <b>버림</b> = bỏ phần sau (dùng khi "nhiều nhất" đổi được, như đổi tiền). <b>반올림</b> = chữ số sau từ 5 trở lên thì tăng, dưới 5 thì bỏ.</p>`,
+ b2:`<p>Nhân phân số: <b>tử nhân tử, mẫu nhân mẫu</b>, rồi rút gọn. Có thể rút gọn chéo trước cho số nhỏ: 3/4 × 2/9 = 1/2 × 1/3 = 1/6.</p><p>Phân số × số tự nhiên: nhân số đó vào <b>tử</b>. Hỗn số: <b>đổi ra phân số</b> (가분수) trước rồi nhân.</p><p>"… 의 2/3" (2/3 của …) nghĩa là <b>nhân với 2/3</b>.</p><p>Trong app: gõ 2/3 hoặc hỗn số 1 2/3.</p>`,
+ b3:`<p><b>합동</b>: hai hình đặt chồng lên nhau trùng khít. Các điểm, cạnh, góc trùng nhau gọi là <b>대응점, 대응변, 대응각</b> (tương ứng) và <b>bằng nhau</b>.</p><p><b>선대칭도형</b> (đối xứng trục): gập đôi theo một đường (<b>대칭축</b>) thì trùng khít. Đa giác đều có số trục bằng số cạnh.</p><p><b>점대칭도형</b> (đối xứng tâm): xoay 180° quanh một điểm (<b>대칭의 중심</b>) thì trùng khít. Tâm nằm chính giữa hai điểm tương ứng.</p>`,
+ b4:`<p>Nhân số thập phân: <b>bỏ dấu chấm, nhân như số tự nhiên</b>, rồi đếm tổng số chữ số phần thập phân của hai thừa số để đặt lại dấu chấm. Ví dụ: 1.2 × 0.3 → 12 × 3 = 36 → có 2 chữ số thập phân → 0.36.</p><p>× 10, 100, 1000: dời dấu chấm sang <b>phải</b> 1, 2, 3 chữ số. × 0.1, 0.01: dời sang <b>trái</b>.</p><p>Sách Hàn dùng <b>dấu chấm</b> (2.5), không dùng dấu phẩy như Việt Nam. Trong app gõ 2.5.</p>`,
+ b5:`<p><b>직육면체</b> (hình hộp chữ nhật): 6 <b>면</b> (mặt) hình chữ nhật, 12 <b>모서리</b> (cạnh), 8 <b>꼭짓점</b> (đỉnh). <b>정육면체</b> (hình lập phương): 6 mặt là hình vuông, 12 cạnh bằng nhau.</p><p><b>겨냥도</b> (hình vẽ phối cảnh): cạnh nhìn thấy vẽ nét liền (9 cạnh), cạnh khuất vẽ <b>nét đứt</b> (3 cạnh); đỉnh khuất có 1.</p><p>Mặt đối diện thì <b>평행</b> (song song), hai mặt kề nhau thì <b>수직</b> (vuông góc): mỗi mặt có 1 mặt song song và 4 mặt vuông góc.</p><p>Tổng các cạnh hình hộp = (dài + rộng + cao) × 4.</p>`,
+ b6:`<p><b>평균</b> (trung bình) = <b>tổng ÷ số lượng</b>. Biết trung bình thì tổng = trung bình × số lượng; từ đó tìm được số còn thiếu.</p><p><b>가능성</b> (khả năng) nói bằng lời: <b>불가능하다</b> (không thể), <b>~아닐 것 같다</b> (chắc là không), <b>반반이다</b> (một nửa), <b>~일 것 같다</b> (chắc là có), <b>확실하다</b> (chắc chắn).</p><p>Viết bằng số: không thể = <b>0</b>, một nửa = <b>1/2</b>, chắc chắn = <b>1</b>.</p>`,
+ b0:`<p>Tổng ôn cả 6 bài của sách 5-2. Câu nào con sai, mẹ chọn lại bài đó ở mục <b>Lộ trình</b> để xem phần giải thích và cho con luyện thêm.</p>`};
 
 /* ---------- giao diện ---------- */
 let day=new Date();day.setHours(0,0,0,0);let variant=0,probs=[],curU=2;
 const keyNow=()=>ymd(day)+(variant?'#'+variant:'');
 const ansKey=()=>'wbm:'+keyNow()+'|'+curU;
 const $=id=>document.getElementById(id);
-const unitNow=()=>{const o=store.get('wbws:unit');return o!==null&&o!==''&&UNITS[o]?+o:planUnit(day)};
+const unitNow=()=>{const o=store.get('wbws:unit');return o&&MAIN[o]?o:planUnit(day)};
 
 function probHTML(p,n){
   const full=!!(p.ko||p.html||p.lead||p.kind==='list');
@@ -223,25 +381,29 @@ function probHTML(p,n){
    <div class="sol"><div class="title">Cách giải</div>${p.sol.map(s=>`<div>${s}</div>`).join('')}<div><b>Đáp số: ${ansT}${p.uk?' '+p.uk:''}</b></div></div>
   </div></div></div>`}
 
-function renderRoad(){const o=store.get('wbws:unit'),auto=o===null||o==='',today=ymd(new Date());
-  $('road').innerHTML=`<details class="road"><summary>📚 Lộ trình: đang học <b>${UNITS[curU].ko}</b>${auto?'':' (mẹ tự chọn)'}</summary>
-   <label class="usel">Chọn bài: <select id="unitSel"><option value="">Theo lộ trình (tự động)</option>${[1,2,3,4,5,6,0].map(k=>`<option value="${k}"${!auto&&+o===k?' selected':''}>${UNITS[k].ko} · ${UNITS[k].vi}</option>`).join('')}</select></label>
-   <table class="plan"><thead><tr><th>Thời gian</th><th>Bài</th><th>Giai đoạn</th></tr></thead><tbody>${PLAN.map(p=>{const st=today>p[1]?'done':today>=p[0]?'now':'';
-     return `<tr class="${st}"><td>${dm(p[0])} – ${dm(p[1])}</td><td>${UNITS[p[2]].ko}</td><td>${p[3]}${st==='now'?' · <b>đang học</b>':st==='done'?' ✓':''}</td></tr>`}).join('')}</tbody></table>
-   <p class="pnote">Lịch học kỳ 1 (từ tháng 3) là dự kiến. Khi biết lịch của lớp con, mẹ chọn bài ở ô trên cho khớp với lớp.</p></details>`;
-  $('unitSel').onchange=e=>{const v=e.target.value;if(v==='')store.del('wbws:unit');else store.set('wbws:unit',v);variant=0;render()}}
+function renderRoad(){const o=store.get('wbws:unit'),auto=!(o&&MAIN[o]),today=ymd(new Date()),pub=pubNow(),wasOpen=!!document.querySelector('.road[open]');
+  const opt=k=>`<option value="${k}"${!auto&&o===k?' selected':''}>${fullName(k)} (${UV[k]})</option>`;
+  $('road').innerHTML=`<details class="road"${wasOpen?' open':''}><summary>📚 Lộ trình: đang học <b>${fullName(curU)}</b>${auto?'':' (mẹ tự chọn)'}</summary>
+   <label class="usel">Sách giáo khoa của con (xem tên nhà xuất bản ở bìa sách 수학): <select id="pubSel">${PUBS.map(([id,n])=>`<option value="${id}"${id===pub?' selected':''}>${n}</option>`).join('')}</select></label>
+   <label class="usel">Chọn bài: <select id="unitSel"><option value="">Theo lộ trình (tự động)</option>
+    <optgroup label="Sách 5-1">${[...orderOf('a'),'a0'].map(opt).join('')}</optgroup><optgroup label="Sách 5-2">${[...orderOf('b'),'b0'].map(opt).join('')}</optgroup></select></label>
+   <table class="plan"><thead><tr><th>Thời gian</th><th>Bài</th><th>Giai đoạn</th></tr></thead><tbody>${PLAN.map(p=>{const st=today>p[1]?'done':today>=p[0]?'now':'',k=planKey(p);
+     return `<tr class="${st}"><td>${dm(p[0])} – ${dm(p[1])}</td><td>${fullName(k)}</td><td>${p[4]}${st==='now'?' · <b>đang học</b>':st==='done'?' ✓':''}</td></tr>`}).join('')}</tbody></table>
+   <p class="pnote">Tên bài theo sách giáo khoa chương trình 2022 (22개정) của nhà xuất bản mẹ chọn. Lịch học kỳ là dự kiến: khi biết lớp con đang học bài nào, mẹ chọn bài ở ô trên cho khớp.</p></details>`;
+  $('unitSel').onchange=e=>{const v=e.target.value;if(v==='')store.del('wbws:unit');else store.set('wbws:unit',v);variant=0;render()};
+  $('pubSel').onchange=e=>{store.set('wbws:pub',e.target.value);render()}}
 
 function render(){
   curU=unitNow();probs=buildSet(curU,keyNow());
-  $('eyebrow').textContent=`해법수학 5-1 · ${UNITS[curU].ko}`;
+  $('eyebrow').textContent=`수학 ${fullName(curU)}`;
   $('dateLabel').innerHTML=`${DV[day.getDay()]}, ${day.getDate()}/${day.getMonth()+1}/${day.getFullYear()}${variant?` · đề thêm ${variant}`:''}<small>${day.getFullYear()}년 ${day.getMonth()+1}월 ${day.getDate()}일 (${DK[day.getDay()]})</small>`;
   renderRoad();
   let n=0;const nums=arr=>arr.map(p=>probHTML(p,++n)).join('');
-  const hasFr=curU===4||curU===5;
+  const hasFr=['a4','a5','b2'].includes(curU);
   $('sheet').innerHTML=`
-  <section><div class="sec-head"><span class="ko">${UNITS[curU].ko}</span><span class="vi">${UNITS[curU].vi}</span></div>
+  <section><div class="sec-head"><span class="ko">${unitName(curU)}</span><span class="vi">${UV[curU]}</span></div>
    <details class="guide"><summary>💡 Mẹ cần biết: bài này học gì? (bấm để xem)</summary>${GUIDE[curU]}</details>
-   <div class="sec-note">${curU===1?'계산해 보세요. Nhớ thứ tự: ( ) trước → × ÷ → + −, cùng loại thì làm từ trái sang phải.':hasFr?'Kết quả viết dạng phân số tối giản: 2/3, hỗn số viết 1 2/3 (có dấu cách).':'Đọc kỹ đề, gạch dưới các con số. Viết phép tính (식) ra giấy, ghi đáp số (답) vào ô.'}</div>
+   <div class="sec-note">${curU==='a1'?'계산해 보세요. Nhớ thứ tự: ( ) trước → × ÷ → + −, cùng loại thì làm từ trái sang phải.':curU==='b4'?'Số thập phân viết bằng dấu chấm như sách Hàn: 2.5':hasFr?'Kết quả viết dạng phân số tối giản: 2/3, hỗn số viết 1 2/3 (có dấu cách).':'Đọc kỹ đề, gạch dưới các con số. Viết phép tính (식) ra giấy, ghi đáp số (답) vào ô.'}</div>
    <div class="list">${nums(probs.filter(p=>p.sec==='M'))}</div></section>
   <section><div class="sec-head"><span class="ko">복습</span><span class="vi">Ôn bài cũ</span></div>
    <div class="sec-note">Ôn lại để không quên: tính biểu thức, bài có lời văn và các bài đã học.</div>

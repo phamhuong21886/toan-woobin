@@ -30,7 +30,7 @@ function adRender(){const t=new Date();
 
 function adView(){$('adMain').innerHTML=adMode==='work'?TALK_WORK.view():adMode==='pv'?pvHTML()
   :adMode==='voc'?vocHTML():adMode==='skill'?skillHTML()
-  :adMode==='topik'?(ex?'':resumeBar('topik'))+topikHTML():(ex?'':resumeBar('kiip'))+kiipHTML()}
+  :adMode==='topik'?(ex?'':resumeBar('topik'))+topikHTML():(ex?'':resumeBar('kiip')+resumeBar('kiipu'))+kiipHTML()}
 
 function pvHTML(){const K=pvKnown(),known=Object.keys(K).length,C=PV.find(c=>c.k===pvCat)||PV[0];
   if(pvP)return pvPracticeHTML();

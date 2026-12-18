@@ -4,7 +4,8 @@ const VOC_DOM=[['01','🔢','Cơ bản'],['02','👨‍👩‍👧','Con ngườ
  ['06','🚌','Đi lại, tự nhiên'],['07','🎒','Giáo dục, nuôi con'],['08','💼','Công việc, văn phòng'],['09','💰','Kinh tế, tiền bạc'],['10','⚖️','Xã hội, pháp luật'],
  ['11','🎎','Văn hóa, giải trí'],['12','🔬','Khoa học, môi trường'],['13','🏃','Động từ thông dụng'],['14','✨','Tính từ, phó từ'],['15','📚','Hán-Hàn nâng cao, thành ngữ']];
 const VOC=(()=>{const seen=new Set(),out=[];
-  for(const [d] of VOC_DOM)for(const e of (typeof VOC_RAW!=='undefined'&&VOC_RAW[d])||[]){const k=e[0];if(!k||seen.has(k))continue;seen.add(k);
+  const EXTRA={'12':'16','13':'17','14':'18','15':'19'};
+  for(const [d] of VOC_DOM)for(const e of [...((typeof VOC_RAW!=='undefined'&&VOC_RAW[d])||[]),...((typeof VOC_RAW!=='undefined'&&VOC_RAW[EXTRA[d]])||[])]){const k=e[0];if(!k||seen.has(k))continue;seen.add(k);
     out.push({ko:e[0],pos:e[1],vi:e[2],note:e[3],ek:e[4],ev:e[5],lv:+e[6]||0,d})}
   return out})();
 const vKnown=()=>jget('wbvc:k',{});

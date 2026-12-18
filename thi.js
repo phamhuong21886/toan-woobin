@@ -1,7 +1,11 @@
 /* ---------- Thi thử: TOPIK I, TOPIK II, KIIP (사회통합프로그램) ---------- */
 const EXK='wbtk:';
 // Đề thật đã công bố (tải miễn phí ở trang chính thức của 국립국제교육원)
-const PAST=[[102,'2025'],[96,'2024'],[91,'2023'],[83,'2022'],[64,''],[60,''],[52,''],[47,''],[41,''],[37,''],[36,''],[35,'']];
+const PAST=[[102,'2025'],[96,'2024'],[91,'2023'],[83,'2022'],[64,'2019'],[60,'2018'],[52,'2017'],[47,'2016'],[41,'2015'],[37,'2014'],[36,'2014'],[35,'2014']];
+// điểm mẹ tự nhập sau khi làm đề thật: {I:{l,r}, II:{l,w,r}}
+const pastGet=r=>jget(EXK+'past:'+r,{});
+function pastLevel(lv,s){if(lv==='I'){if(s.l==null||s.r==null)return'';const t=s.l+s.r;return `${t}/200 → ${t>=140?'2급':t>=80?'1급':'chưa đạt'}`}
+  if(s.l==null||s.r==null)return'';const t=s.l+s.r+(s.w||0);return `${t}/300 → ${t>=230?'6급':t>=190?'5급':t>=150?'4급':t>=120?'3급':'chưa đạt 3급'}${s.w==null?' (chưa có điểm viết)':''}`}
 const TOPIK_LINKS=[['Trang chính thức TOPIK','https://www.topik.go.kr'],['Làm đề thật online (토픽 기출문제 풀어보기)','https://www.topik.go.kr/TWSTDY/TWSTDY0080.do'],['Tải đề, đáp án, file nghe (학습 자료실)','https://www.topik.go.kr/TWSTDY/TWSTDY0100.do']];
 const KIIP_LINKS=[['사회통합정보망 (đăng ký học, tài liệu)','https://www.socinet.go.kr'],['Trang thi KIIP (kiiptest.org)','https://www.kiiptest.org']];
 
@@ -12,6 +16,7 @@ const circ=k=>'①②③④'[k];
 
 function exSource(kind,tid,sec){
   if(kind==='place')return{title:'Bài đánh giá năng lực tiếng Hàn',min:20,items:placeItems(),listen:true};
+  if(kind==='kiipu'){const [lv,i]=String(tid).split('-').map(Number),u=kUnit(lv,i);return{title:`KIIP ${lv}단계 · Bài ${i+1}: ${u.t_ko} · Luyện tập`,min:30,items:jget(KU_KEY,[]),listen:true}}
   if(kind==='topik'){const T=TOPIK_TESTS.find(t=>t.id===tid),S=T.sections.find(s=>s.id===sec);
     return{title:`${T.title} · ${S.name}`,min:S.min,items:S.items,listen:sec==='listen'}}
   const L=KIIP.levels.find(l=>l.lv===tid);
@@ -70,18 +75,25 @@ function topikHTML(){if(ex&&ex.kind==='topik')return exHTML();
   const card=T=>`<section class="tsec excard"><div class="sec-head"><span class="ko">${esc(T.title)}</span><span class="vi">TOPIK ${T.level} · đề tự soạn theo đúng cấu trúc đề thật</span></div>
    <div class="exsecs">${T.sections.map(S=>{const b=best('topik',T.id,S.id);
      return `<button type="button" class="tchip" data-extest="${T.id}:${S.id}"><span class="tk" lang="ko">${S.name}</span><span class="tv">${S.items.length} câu · ${S.min} phút</span>${b?`<span class="tt">${S.id==='write'?'đã làm':b.best+' điểm'}</span>`:''}</button>`}).join('')}</div></section>`;
-  return `<details class="guide pvguide" open><summary>Cấu trúc đề TOPIK và điểm đạt</summary>
+  const grp=lv=>`<h3 class="tsub">TOPIK ${lv} · đề luyện trong app</h3>${TOPIK_TESTS.filter(t=>t.level===lv).map(card).join('')}`;
+  const inp=(r,lv,k,max)=>{const v=(pastGet(r)[lv]||{})[k];return `<label>${{l:'듣기',r:'읽기',w:'쓰기'}[k]} <input type="number" min="0" max="${max}" data-past="${r}:${lv}:${k}" value="${v??''}">/${max}</label>`};
+  const pastRows=PAST.map(([r,y])=>{const p=pastGet(r);return `<details class="kunit"><summary>제${r}회 · thi năm ${y}${p.I&&pastLevel('I',p.I)?` · TOPIK I: ${pastLevel('I',p.I)}`:''}${p.II&&pastLevel('II',p.II)?` · TOPIK II: ${pastLevel('II',p.II)}`:''}</summary>
+    <p class="qhint">Làm đề thật trên trang chính thức, tự chấm theo đáp án, rồi nhập điểm vào đây để app tính cấp và đưa vào bảng kỹ năng.</p>
+    <div class="pastin"><b>TOPIK I</b> ${inp(r,'I','l',100)} ${inp(r,'I','r',100)}</div>
+    <div class="pastin"><b>TOPIK II</b> ${inp(r,'II','l',100)} ${inp(r,'II','w',100)} ${inp(r,'II','r',100)}</div></details>`}).join('');
+  return `<details class="guide pvguide"><summary>Cấu trúc đề TOPIK và điểm đạt (bấm để xem)</summary>
    <p><b>TOPIK I</b> (sơ cấp, cấp 1–2): <b>듣기</b> 30 câu / 40 phút + <b>읽기</b> 40 câu / 60 phút, tổng 200 điểm. <b>1급</b> từ 80 điểm, <b>2급</b> từ 140 điểm.</p>
    <p><b>TOPIK II</b> (trung–cao cấp, cấp 3–6): <b>듣기</b> 50 câu / 60 phút, <b>쓰기</b> 4 câu / 50 phút, <b>읽기</b> 50 câu / 70 phút, tổng 300 điểm. <b>3급</b> từ 120, <b>4급</b> từ 150, <b>5급</b> từ 190, <b>6급</b> từ 230.</p>
    <p>Ở đề thật, một số câu nghe dùng tranh. Trong app, tranh được thay bằng câu mô tả cảnh. Đề thật có máy tính (IBT) và giấy (PBT); nội dung giống nhau.</p></details>
-  ${TOPIK_TESTS.map(card).join('')}
-  <section class="tsec"><div class="sec-head"><span class="ko">기출문제</span><span class="vi">Đề thi thật đã công bố</span></div>
-   <div class="exhelp"><p>국립국제교육원 công bố miễn phí <b>12 đề thật</b> (đề giấy, có đáp án và file nghe), mỗi năm thêm 1 đề. Các đề trong <b>5 năm gần đây</b>: <b>제102회</b> (thi 2025), <b>제96회</b> (2024), <b>제91회</b> (2023), <b>제83회</b> (2022). Các đề thi năm 2026 chưa được công bố. Đề cũ hơn: 제64·60·52·47·41·37·36·35회.</p>
+  ${grp('I')}${grp('II')}
+  <section class="tsec"><div class="sec-head"><span class="ko">기출문제</span><span class="vi">12 đề thi thật đã công bố (2014–2025)</span></div>
+   <div class="exhelp"><p>국립국제교육원 công bố miễn phí <b>12 đề thật</b> (đề giấy, có đáp án và file nghe), mỗi năm thêm 1 đề. Các đề trong <b>5 năm gần đây</b>: <b>제102회</b> (thi 2025), <b>제96회</b> (2024), <b>제91회</b> (2023), <b>제83회</b> (2022). Các đề thi năm 2026 chưa được công bố.</p>
    <p>Đề thật có bản quyền nên app không chép lại. Mẹ mở trang chính thức để làm online hoặc tải về in ra (PDF đề, đáp án, MP3 phần nghe):</p>
    <ul>${TOPIK_LINKS.map(([t,u])=>`<li><a href="${u}" target="_blank" rel="noopener">${t}</a></li>`).join('')}</ul>
-   <p>Cách dùng hiệu quả: làm đề tự soạn trong app trước để quen từng dạng câu, rồi mỗi tuần làm 1 đề thật, đủ giờ như đi thi.</p></div></section>`}
+   <p>Cách dùng hiệu quả: làm đề tự soạn trong app trước để quen từng dạng câu, rồi mỗi tuần làm 1 đề thật, đủ giờ như đi thi. Làm xong thì nhập điểm vào đề tương ứng bên dưới.</p></div>
+   ${pastRows}</section>`}
 
-function kiipHTML(){if(ex&&ex.kind==='kiip')return exHTML();
+function kiipHTML(){if(ex&&(ex.kind==='kiip'||ex.kind==='kiipu'))return exHTML();
   const L=KIIP.levels.find(l=>l.lv===kiipLv)||KIIP.levels[0];
   const tbl=(rows,h)=>`<div class="ktbl">${rows.map(r=>`<div class="krow">${sayBtn(r[h?2:0],'sm')}<div><div class="sko" lang="ko">${esc(r[0])}</div><div class="svi">${esc(r[1])}</div>${h&&r[2]?`<div class="kex2" lang="ko">${esc(r[2])}</div><div class="svi">${esc(r[3]||'')}</div>`:''}</div></div>`).join('')}</div>`;
   const b=best('kiip',L.lv,'quiz');
@@ -93,14 +105,15 @@ function kiipHTML(){if(ex&&ex.kind==='kiip')return exHTML();
    <div class="exhelp"><p><b>Mục tiêu:</b> ${rich(L.goal)}</p><p><b>Kết thúc cấp:</b> ${rich(L.end)}</p><p><b>Mẹo học:</b> ${rich(L.tips)}</p></div>
    <div class="ko-actions"><button class="btn primary" type="button" data-kiquiz="${L.lv}">Làm bài kiểm tra ${L.quiz.length} câu →</button>${b?`<span class="qhint">Điểm cao nhất: ${b.best}/100 (đạt từ 60)</span>`:''}</div>
    ${L.units.map((u,i)=>`<details class="kunit"><summary><span class="pvn">${i+1}</span> <span lang="ko">${esc(u.t_ko)}</span> · ${esc(u.t_vi)}</summary>
+     ${dlgHTML(L.lv,i)}
      <h4>${L.lv===5?'Kiến thức chính':'Ngữ pháp'}</h4>${tbl(u.grammar,true)}
      <h4>Từ vựng</h4>${tbl(u.vocab)}
-     <h4>Mẫu câu</h4>${tbl(u.expr)}</details>`).join('')}
+     <h4>Mẫu câu</h4>${tbl(u.expr)}${unitBtn(L.lv,i)}</details>`).join('')}
    ${L.lv===5&&KIIP.oral?`<h3 class="tsub">Luyện thi nói (구술) của kỳ thi tổng hợp</h3>${KIIP.oral.map(o=>`<details class="kunit"><summary><span lang="ko">${esc(o[0])}</span><br><small>${esc(o[1])}</small></summary><div class="krow">${sayBtn(o[2],'sm')}<div><div class="sko" lang="ko">${esc(o[2])}</div><div class="svi">${esc(o[3])}</div></div></div></details>`).join('')}`:''}
   </section>`}
 
 // trả về true nếu đã xử lý nút
-function examClick(b){const d=b.dataset,re=()=>adView();
+function examClick(b){const d=b.dataset,re=()=>adView();if(kiipUnitClick(b))return true;
   if(d.play){const it=exSource(ex.kind,ex.tid,ex.sec).items.find(x=>x.n==d.play);speakLines(it.script);return true}
   if(d.extest){const [tid,sec]=d.extest.split(':');exStart('topik',tid,sec);re();window.scrollTo(0,0);return true}
   if(d.place!==undefined){if(!VOC.length){alert('Bộ từ vựng chưa sẵn sàng.');return true}buildPlacement();exStart('place',0,'all');re();window.scrollTo(0,0);return true}
@@ -122,6 +135,10 @@ let pendingEx=null;
 if(ex&&!ex.graded){pendingEx=ex;ex=null}else if(ex&&ex.graded)ex=null;
 function resumeBar(kind){return pendingEx&&pendingEx.kind===kind?`<div class="note resume">Bạn đang làm dở <b>${esc(exSource(pendingEx.kind,pendingEx.tid,pendingEx.sec).title)}</b>. <button class="btn" type="button" data-exresume>Làm tiếp</button></div>`:''}
 function examInput(e){const t=e.target;
+  // điểm đề thật tự nhập
+  if(t.dataset&&t.dataset.past){const [r,lv,k]=t.dataset.past.split(':'),p=pastGet(r);p[lv]=p[lv]||{};
+    if(t.value==='')delete p[lv][k];else p[lv][k]=Math.max(0,Math.min(100,+t.value));store.set(EXK+'past:'+r,JSON.stringify(p));
+    const s=t.closest('details').querySelector('summary');s.textContent=`제${r}회 · thi năm ${PAST.find(x=>x[0]==r)[1]}`+(p.I&&pastLevel('I',p.I)?` · TOPIK I: ${pastLevel('I',p.I)}`:'')+(p.II&&pastLevel('II',p.II)?` · TOPIK II: ${pastLevel('II',p.II)}`:'');return}
   // tự chấm phần viết → lưu điểm phần 쓰기 để tính cấp và bảng kỹ năng
   if(t.dataset&&t.dataset.exself&&ex){ex.self=ex.self||{};const it=exSource(ex.kind,ex.tid,ex.sec).items.find(x=>x.n==t.dataset.exself);
     ex.self[t.dataset.exself]=Math.max(0,Math.min(it.pts,+t.value||0));exSave();

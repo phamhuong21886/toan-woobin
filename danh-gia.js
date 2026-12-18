@@ -45,7 +45,10 @@ const bar=(p,lbl)=>`<span class="skbar"><i style="width:${Math.max(0,Math.min(10
 /* Bảng kỹ năng tổng hợp từ mọi phần đã luyện */
 function skillData(){const pct=(a,b)=>b?Math.round(a/b*100):0,B=(t,s)=>jget(EXK+'topik:'+t+':'+s,null);
   const T=typeof TOPIK_TESTS!=='undefined'?TOPIK_TESTS:[];
-  const sec=s=>{const v=T.map(t=>{const b=B(t.id,s),S=t.sections.find(x=>x.id===s);return b&&S?pct(b.best,S.items.reduce((a,i)=>a+i.pts,0)):null}).filter(x=>x!==null);return v.length?Math.max(...v):null};
+  const sec=s=>{const v=T.map(t=>{const b=B(t.id,s),S=t.sections.find(x=>x.id===s);return b&&S?pct(b.best,S.items.reduce((a,i)=>a+i.pts,0)):null}).filter(x=>x!==null);
+    // cộng thêm điểm đề thật mẹ tự nhập (mỗi phần /100)
+    const k={listen:'l',read:'r',write:'w'}[s];PAST.forEach(([r])=>{const p=pastGet(r);['I','II'].forEach(lv=>{const x=p[lv]&&p[lv][k];if(x!=null)v.push(x)})});
+    return v.length?Math.max(...v):null};
   const K=vKnown(),vk=VOC.filter(w=>K[w.ko]).length;
   const kq=typeof KIIP!=='undefined'?KIIP.levels.map(l=>jget(EXK+'kiip:'+l.lv+':quiz',null)).filter(Boolean).map(b=>b.best):[];
   const pk=Object.keys(pvKnown()).length,od=OFFICE.filter(t=>tpDone(t.id)).length;

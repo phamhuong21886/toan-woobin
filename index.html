@@ -93,8 +93,70 @@ body.show-sol .sol,.prob.bad .sol{display:block}
 footer{color:var(--muted);font-size:.85rem;text-align:center}
 @media (prefers-reduced-motion: no-preference){.prob.ok .qnum::after,.prob.bad .qnum::after{animation:mark .25s ease-out}}
 @keyframes mark{from{opacity:0;transform:scale(1.4) rotate(-8deg)}}
+
+/* ---- thanh chọn môn ---- */
+.apptabs{position:sticky;top:0;z-index:6;background:var(--card);border-bottom:1px solid var(--rule);display:flex;gap:8px;justify-content:center;
+  padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
+.apptabs button{font:inherit;font-weight:700;font-size:.98rem;border:1.5px solid var(--rule);background:var(--paper);color:var(--ink);border-radius:999px;padding:8px 18px;cursor:pointer}
+.apptabs button[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.apptabs .k{font-family:var(--f-jua);font-weight:400;margin-right:6px}
+/* ---- tab Tiếng Hàn: màu xanh dương để phân biệt với Toán ---- */
+#tabKo{--tab:#3a68a8;--tab-ink:#fff}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) #tabKo{--tab:#7aa5e3;--tab-ink:#0d1626}}
+:root[data-theme="dark"] #tabKo{--tab:#7aa5e3;--tab-ink:#0d1626}
+.kstats{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.92rem;color:var(--muted)}
+.kstats b{color:var(--ink);font-variant-numeric:tabular-nums}
+.note{background:var(--hi);border-radius:8px;padding:8px 12px;font-size:.9rem;margin:0}
+.lead{margin:0 0 14px;color:var(--muted)}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{font:inherit;font-weight:600;border:1.5px solid var(--rule);background:var(--card);color:var(--ink);border-radius:8px;padding:8px 14px;cursor:pointer}
+.seg button[aria-selected="true"]{background:var(--tab);border-color:var(--tab);color:var(--tab-ink)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px}
+.kcard{background:var(--card);border:1px solid var(--rule);border-top:4px solid var(--tab);border-radius:12px;padding:14px;display:grid;gap:10px;align-content:start;min-width:0}
+.kfront{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
+.kword{font-family:var(--f-ko);font-weight:700;font-size:1.7rem;line-height:1.25;overflow-wrap:anywhere}
+.say{font:inherit;border:1.5px solid var(--rule);background:var(--paper);color:var(--ink);border-radius:999px;width:44px;height:44px;cursor:pointer;font-size:1.15rem;flex:none}
+.say.sm{width:34px;height:34px;font-size:.9rem}
+.say.big{width:auto;height:auto;padding:16px 34px;font-size:1.6rem;background:var(--tab);border-color:var(--tab);color:var(--tab-ink)}
+.tag{font-size:.75rem;background:var(--hi);color:var(--ink);border-radius:6px;padding:1px 8px;margin-left:auto}
+.tag.rv{background:transparent;border:1px solid var(--tab);color:var(--tab)}
+.flip{justify-self:start;font-size:.88rem;padding:5px 12px}
+.kback{display:none;border-top:1px dashed var(--rule);padding-top:10px;gap:6px}
+.kcard.open .kback{display:grid}
+.kvi{font-weight:700;font-size:1.08rem}
+.kex{font-family:var(--f-ko);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.kexvi{color:var(--muted);font-style:italic;font-size:.92rem}
+.ko-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:18px 0 6px}
+.qbox{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:18px;display:grid;gap:16px}
+.qprog{color:var(--muted);font-size:.9rem;font-variant-numeric:tabular-nums}
+.qprompt{display:grid;justify-items:center;gap:8px;text-align:center;padding:8px 0}
+.qprompt .kword{font-size:2.3rem}
+.qvi{font-size:1.45rem;font-weight:800}
+.qhint{color:var(--muted);text-align:center}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px}
+.opt{font:inherit;font-size:1.05rem;text-align:left;border:2px solid var(--rule);background:var(--paper);color:var(--ink);border-radius:10px;padding:14px 16px;cursor:pointer;min-height:58px}
+.opt [lang="ko"]{font-family:var(--f-ko);font-size:1.3rem;font-weight:700}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,var(--paper))}
+.opt.wrong{border-color:var(--pencil);background:color-mix(in srgb,var(--pencil) 13%,var(--paper))}
+.qfb{display:grid;gap:8px}
+.fb{font-weight:800;font-size:1.1rem}.fb.g{color:var(--ok)}.fb.b{color:var(--pencil)}
+.big-score{font-size:2.6rem;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;color:var(--tab)}
+.wrong-list{display:grid;gap:8px}
+.book{display:grid}
+.brow{display:grid;grid-template-columns:auto minmax(5.5em,auto) 1fr auto;gap:10px;align-items:center;padding:8px 16px;border-top:1px solid var(--rule)}
+.bko{font-family:var(--f-ko);font-weight:700;font-size:1.08rem}
+.bvi{min-width:0;overflow-wrap:anywhere}
+.dots{display:flex;gap:4px}
+.dots i{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--tab)}
+.dots i.on{background:var(--tab)}
 </style>
 
+<nav class="apptabs" aria-label="Chọn môn">
+  <button type="button" id="navMath" aria-selected="true"><span class="k">수학</span>Toán</button>
+  <button type="button" id="navKo" aria-selected="false"><span class="k">국어</span>Tiếng Hàn</button>
+</nav>
+<div id="tabMath">
 <div class="wrap">
   <header>
     <div class="eyebrow">해법수학 5-1 · 매일 연습</div>
@@ -124,6 +186,8 @@ footer{color:var(--muted);font-size:.85rem;text-align:center}
     </div>
   </div>
 </div>
+</div>
+<div id="tabKo" hidden></div>
 
 <script>
 /* ---------- tiện ích ---------- */
@@ -337,6 +401,7 @@ try{const o=JSON.parse(store.get('wbws:opts')||'{}');if(o.vi===false)$('tVi').ch
 $('tVi').onchange=applyToggles;$('tSol').onchange=applyToggles;applyToggles();
 render();
 </script>
+<script src="tieng-han.js"></script>
 <script>
 if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
 </script>

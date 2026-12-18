@@ -47,7 +47,7 @@ function unitItems(lv,i){const U=kUnit(lv,i),D=kDlg(lv,i),R=mk(mulberry(hash('ku
   return its.map((x,j)=>({n:j+1,pts,script:x.script||'',passage:'',...x}))}
 
 function unitBtn(lv,i){const b=jget(EXK+'kiipu:'+lv+'-'+i+':all',null);
-  return `<div class="ko-actions"><button class="btn primary" type="button" data-kiu="${lv}-${i}">Luyện tập bài này (tối đa 50 câu) →</button>${b?`<span class="qhint">Điểm cao nhất: ${Math.round(b.best)}/100</span>`:''}</div>`}
+  return `<div class="ko-actions"><button class="btn primary" type="button" data-kiu="${lv}-${i}">Luyện tập 50 câu bài này →</button>${b?`<span class="qhint">Điểm cao nhất: ${Math.round(b.best)}/100</span>`:''}</div>`}
 
 function kiipUnitClick(b){const d=b.dataset;
   if(d.dlgplay){const [lv,i]=d.dlgplay.split('-').map(Number);speakDlg(kDlg(lv,i));return true}

@@ -52,7 +52,7 @@ function skillData(){const pct=(a,b)=>b?Math.round(a/b*100):0,B=(t,s)=>jget(EXK+
   const h=jget(SKK+'hist',[]),last=h[h.length-1];
   return[
    ['👂','Nghe',sec('listen'),'điểm cao nhất phần 듣기 của đề TOPIK',last&&last.pl],
-   ['📖','Đọc',sec('read'),'điểm cao nhất phần 읽기 của đề TOPIK',null],
+   ['📖','Đọc',sec('read'),'điểm cao nhất phần 읽기 của đề TOPIK',last&&last.pg],
    ['✍️','Viết',sec('write'),'tự chấm phần 쓰기 theo bài mẫu',null],
    ['🔤','Từ vựng',vk?pct(vk,VOC.length):null,`đã thuộc ${vk.toLocaleString('vi')} / ${VOC.length.toLocaleString('vi')} từ`,last&&last.pv],
    ['🧩','Ngữ pháp',kq.length?Math.round(kq.reduce((a,b)=>a+b,0)/kq.length):null,`trung bình ${kq.length} bài kiểm tra KIIP đã làm`,last&&last.pg],
@@ -68,6 +68,9 @@ function skillHTML(){if(ex&&ex.kind==='place')return exHTML();
    ${last?`<p>Lần gần nhất (${last.d}): <b>${LV_TXT[last.lv]}</b> · gợi ý KIIP ${KIIP_OF(last.lv)}단계</p>`:''}
    <div class="ko-actions"><button class="btn primary" type="button" data-place>${last?'Làm lại bài đánh giá':'Bắt đầu bài đánh giá'} →</button></div></div></section>
   <section class="tsec"><div class="sec-head"><span class="ko">Bảng kỹ năng</span><span class="vi">Tự cập nhật từ mọi phần đã luyện</span></div>
-   <div class="exhelp">${rows.map(([ic,n,p,src])=>{const [g,c]=skGrade(p);return `<div class="skrow big"><span>${ic} ${n}</span>${bar(p||0,p===null?'—':p+'%')}<b class="${c}">${g}</b><small>${src}</small></div>`}).join('')}
+   <div class="exhelp">${rows.map(([ic,n,p0,src,alt])=>{
+     // lấy điểm cao hơn giữa phần luyện tập và bài đánh giá xếp cấp gần nhất
+     const has=alt!==undefined&&alt!==null,p=p0===null?(has?alt:null):has?Math.max(p0,alt):p0;if(has)src+=' · bài đánh giá gần nhất: '+alt+'%';
+     const [g,c]=skGrade(p);return `<div class="skrow big"><span>${ic} ${n}</span>${bar(p||0,p===null?'—':p+'%')}<b class="${c}">${g}</b><small>${src}</small></div>`}).join('')}
    <p class="qhint">Thang đánh giá: từ 85% Rất tốt · 70–84% Khá · 50–69% Trung bình · dưới 50% Cần cố gắng. Kỹ năng "Chưa có dữ liệu" nghĩa là chưa làm bài nào cho kỹ năng đó.</p></div></section>
   ${h.length?`<section class="tsec"><div class="sec-head"><span class="ko">Tiến bộ</span><span class="vi">Các lần làm bài đánh giá</span></div><div class="exhelp">${h.slice().reverse().map(r=>`<div class="skrow"><span>${r.d}</span>${bar(Math.round((r.pv+r.pl+r.pg)/3))}<b>${r.lv?r.lv+'급':'—'}</b></div>`).join('')}</div></section>`:''}`}

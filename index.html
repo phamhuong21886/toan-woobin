@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Toán Woo Bin">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#3f8f5a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Bài tập Toán Woo Bin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap">
+<style>
+/* Layout: một tờ 학습지 (phiếu bài tập) trên nền giấy kẻ ô; tab chương màu xanh như sách 해법수학, bút đỏ để chấm. */
+:root{
+  --paper:#f7f9f4; --grid:rgba(63,143,90,.07); --card:#ffffff; --ink:#1f2a44; --muted:#5d6780;
+  --rule:#d9dfd2; --tab:#3f8f5a; --tab-ink:#ffffff; --pencil:#d93a3a; --hi:#fff1a8; --ok:#2f8a52;
+  --f-body:"Be Vietnam Pro","Noto Sans KR",system-ui,sans-serif;
+  --f-ko:"Noto Sans KR","Be Vietnam Pro",system-ui,sans-serif;
+  --f-jua:"Jua","Noto Sans KR",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#12171e; --grid:rgba(108,192,138,.06); --card:#1a212b; --ink:#e6e9ef; --muted:#9aa3b5;
+  --rule:#2c3542; --tab:#5fb37f; --tab-ink:#0e1a12; --pencil:#ff6b6b; --hi:#4a4216; --ok:#6cc08a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#12171e; --grid:rgba(108,192,138,.06); --card:#1a212b; --ink:#e6e9ef; --muted:#9aa3b5;
+  --rule:#2c3542; --tab:#5fb37f; --tab-ink:#0e1a12; --pencil:#ff6b6b; --hi:#4a4216; --ok:#6cc08a; color-scheme:dark}
+
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.55;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:22px 22px;}
+.wrap{max-width:820px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 120px}
+header{display:grid;gap:14px;margin-bottom:22px}
+.eyebrow{font-family:var(--f-jua);color:var(--tab);font-size:1.05rem;letter-spacing:.02em}
+h1{font-size:clamp(1.6rem,4.5vw,2.2rem);font-weight:800;margin:0;line-height:1.15;text-wrap:balance}
+.datebar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.date{font-weight:600;font-variant-numeric:tabular-nums;min-width:0}
+.date small{display:block;color:var(--muted);font-weight:400;font-family:var(--f-ko)}
+.btn{font:inherit;font-size:.92rem;border:1.5px solid var(--rule);background:var(--card);color:var(--ink);border-radius:8px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--tab)}
+.btn:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--tab);outline-offset:2px}
+.btn.primary{background:var(--pencil);border-color:var(--pencil);color:#fff;font-weight:700;padding:10px 18px}
+.toggles{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:.92rem;color:var(--muted)}
+.toggles label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.history{display:flex;flex-wrap:wrap;gap:6px;font-size:.8rem;color:var(--muted);align-items:center}
+.chip{border:1px solid var(--rule);border-radius:999px;padding:2px 9px;font-variant-numeric:tabular-nums;background:var(--card)}
+.chip.done{border-color:var(--tab);color:var(--tab);font-weight:600}
+
+section{background:var(--card);border:1px solid var(--rule);border-radius:12px;margin-bottom:22px;overflow:hidden}
+.sec-head{background:var(--tab);color:var(--tab-ink);padding:10px 16px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.sec-head .ko{font-family:var(--f-jua);font-size:1.25rem}
+.sec-head .vi{font-weight:600;font-size:.95rem;opacity:.92}
+.sec-note{padding:10px 16px 0;color:var(--muted);font-size:.9rem}
+.list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.list.single{grid-template-columns:1fr}
+.prob{padding:16px;border-top:1px solid var(--rule);display:grid;gap:8px;min-width:0;position:relative}
+.qnum{display:inline-grid;place-items:center;width:34px;height:34px;font-weight:800;font-size:1.15rem;color:var(--ink);position:relative;flex:none}
+.row{display:flex;gap:10px;align-items:flex-start;min-width:0}
+.qbody{min-width:0;display:grid;gap:6px;flex:1}
+.ko-text{font-family:var(--f-ko);font-size:1.02rem;line-height:1.7}
+.vi-text{color:var(--muted);font-size:.93rem;font-style:italic;border-left:3px solid var(--rule);padding-left:10px}
+body.no-vi .vi-text,body.no-vi .kw{display:none}
+.expr{font-size:1.3rem;font-variant-numeric:tabular-nums;letter-spacing:.01em;font-weight:600;overflow-wrap:anywhere}
+.kw{display:flex;flex-wrap:wrap;gap:6px}
+.kw span{font-size:.82rem;background:var(--hi);border-radius:6px;padding:1px 8px}
+.kw b{font-family:var(--f-ko);font-weight:700}
+.ans{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ans label{font-family:var(--f-ko);font-weight:700;color:var(--muted)}
+.ans input{font:inherit;font-size:1.1rem;font-variant-numeric:tabular-nums;width:9em;max-width:100%;padding:6px 10px;border:1.5px solid var(--rule);border-radius:8px;background:var(--paper);color:var(--ink)}
+.ans input.wide{width:16em}
+.unit{color:var(--muted);font-family:var(--f-ko)}
+/* red-pencil marks like a graded 학습지 */
+.prob.ok .qnum::after{content:"";position:absolute;inset:-7px;border:3px solid var(--pencil);border-radius:50%;transform:rotate(-8deg)}
+.prob.bad .qnum::after{content:"";position:absolute;left:-6px;right:-6px;top:50%;height:3px;background:var(--pencil);transform:rotate(-55deg)}
+.verdict{font-size:.88rem;font-weight:600}
+.prob.ok .verdict{color:var(--ok)} .prob.bad .verdict{color:var(--pencil)}
+.sol{display:none;background:var(--paper);border:1px dashed var(--rule);border-radius:8px;padding:10px 12px;font-size:.93rem}
+.sol .title{font-weight:700;margin-bottom:4px}
+.sol div{font-variant-numeric:tabular-nums}
+body.show-sol .sol,.prob.bad .sol{display:block}
+
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--rule);
+  padding-top:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));z-index:5}
+.bar-in{max-width:820px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.score{font-weight:800;font-size:1.15rem;font-variant-numeric:tabular-nums}
+.score small{font-weight:400;color:var(--muted);font-size:.85rem;display:block}
+footer{color:var(--muted);font-size:.85rem;text-align:center}
+@media (prefers-reduced-motion: no-preference){.prob.ok .qnum::after,.prob.bad .qnum::after{animation:mark .25s ease-out}}
+@keyframes mark{from{opacity:0;transform:scale(1.4) rotate(-8deg)}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">해법수학 5-1 · 매일 연습</div>
+    <h1>Bài tập Toán Woo Bin</h1>
+    <div class="datebar">
+      <button class="btn" id="prev" type="button" aria-label="Ngày trước">← Hôm trước</button>
+      <div class="date" id="dateLabel"></div>
+      <button class="btn" id="next" type="button" aria-label="Ngày sau">Hôm sau →</button>
+      <button class="btn" id="more" type="button">Đề luyện thêm</button>
+    </div>
+    <div class="toggles">
+      <label><input type="checkbox" id="tVi" checked> Hiện tiếng Việt</label>
+      <label><input type="checkbox" id="tSol"> Hiện lời giải (cho mẹ)</label>
+    </div>
+    <div class="history" id="history"></div>
+  </header>
+  <main id="sheet"></main>
+  <footer>Mỗi ngày một đề mới. Con làm nháp ra giấy, ghi đáp số vào ô rồi bấm “Chấm bài”.</footer>
+</div>
+
+<div class="bar">
+  <div class="bar-in">
+    <div class="score" id="score">Chưa chấm<small>15 bài · khoảng 30–40 phút</small></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn" id="reset" type="button">Làm lại</button>
+      <button class="btn primary" id="grade" type="button">Chấm bài</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------- tiện ích ---------- */
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function mk(rng){return{
+  int:(a,b,step=1)=>a+step*Math.floor(rng()*(Math.floor((b-a)/step)+1)),
+  pick:arr=>arr[Math.floor(rng()*arr.length)],
+  shuffle:arr=>{const x=arr.slice();for(let i=x.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x}}}
+const gcd=(a,b)=>b?gcd(b,a%b):a, lcm=(a,b)=>a/gcd(a,b)*b;
+// tiểu từ tiếng Hàn theo cách đọc số Hán-Hàn (일, 이, 삼 … 십, 백, 천)
+function batchim(n){const d=n%10;return d===0||[1,3,6,7,8].includes(d)}
+function j(n,p){const b=batchim(n),r=[1,7,8].includes(n%10);
+  return {'와':b?'과':'와','로':(!b||r)?'로':'으로','를':b?'을':'를','는':b?'은':'는'}[p]}
+
+/* ---------- máy tính từng bước (đúng thứ tự phép tính) ---------- */
+const SHOW={'+':'+','-':'−','*':'×','/':'÷'};
+function tok(s){const t=[];let i=0;while(i<s.length){const c=s[i];if(/\d/.test(c)){let k=i;while(k<s.length&&/\d/.test(s[k]))k++;t.push(+s.slice(i,k));i=k}else{if('+-*/()'.includes(c))t.push(c);i++}}return t}
+function show(t){return t.map(x=>typeof x==='number'?String(x):(x==='('||x===')')?x:' '+SHOW[x]+' ').join('')}
+function applyOne(seg){let i=seg.findIndex(x=>x==='*'||x==='/');if(i<0)i=seg.findIndex(x=>x==='+'||x==='-');
+  const a=seg[i-1],b=seg[i+1],op=seg[i];let r;
+  if(op==='*')r=a*b;else if(op==='/'){if(!b||a%b)throw 0;r=a/b}else if(op==='+')r=a+b;else{r=a-b;if(r<0)throw 0}
+  return[...seg.slice(0,i-1),r,...seg.slice(i+2)]}
+function step(t){const c=t.indexOf(')');if(c>=0){let o=c;while(t[o]!=='(')o--;const seg=applyOne(t.slice(o+1,c));
+  return[...t.slice(0,o),...(seg.length===1?seg:['(',...seg,')']),...t.slice(c+1)]}return applyOne(t)}
+function solve(s){let cur=tok(s);const steps=[];while(cur.length>1){cur=step(cur);steps.push(show(cur))}return{ans:cur[0],steps}}
+
+/* ---------- Phần 1: biểu thức ---------- */
+const EXPR=[
+ ['a+b*c-d',{a:[10,60],b:[2,15],c:[2,9],d:[5,40]}],
+ ['a-b/c+d',{a:[20,90],b:[12,96],c:[2,9],d:[2,30]}],
+ ['a*(b-c)+d',{a:[2,9],b:[10,30],c:[2,15],d:[2,40]}],
+ ['(a+b)/c-d',{a:[10,60],b:[5,40],c:[2,9],d:[2,10]}],
+ ['a+b/(c*d)',{a:[5,60],b:[24,180],c:[2,6],d:[2,6]}],
+ ['a-(b+c)/d*e',{a:[40,99],b:[5,40],c:[5,40],d:[2,9],e:[2,6]}],
+ ['a*b/c',{a:[6,40],b:[2,9],c:[2,9]}],
+ ['a+b*c-d/e',{a:[5,50],b:[2,12],c:[2,9],d:[12,90],e:[2,9]}],
+ ['(a-b)*c/d',{a:[20,60],b:[2,19],c:[2,9],d:[2,9]}],
+ ['a/(b+c)*d-e',{a:[24,180],b:[2,8],c:[2,8],d:[2,6],e:[2,20]}],
+ ['a-b+c*(d-e)',{a:[30,80],b:[5,25],c:[2,9],d:[8,20],e:[2,7]}],
+ ['a*b-c/d+e',{a:[3,15],b:[2,9],c:[12,72],d:[2,9],e:[2,30]}]];
+function genExpr(R,[tpl,rg]){for(let k=0;k<4000;k++){const s=tpl.replace(/[a-e]/g,v=>R.int(rg[v][0],rg[v][1]));
+  if(/(\d+)\*(\d+)\/\2(?!\d)/.test(s))continue;
+  try{const r=solve(s);if(r.ans>=1&&r.ans<=999)return{s,...r}}catch(e){}}return null}
+
+function genUnknown(R){
+  if(R.int(0,1)){for(;;){const x=R.int(2,12),a=R.int(2,9),b=R.int(2,30),c=R.int(2,30),d=x*a-(b+c);if(d>=1){const s=b+c;
+    return{expr:`□ × ${a} − (${b} + ${c}) = ${d}`,ans:x,sol:[`(${b} + ${c}) = ${s}  →  □ × ${a} − ${s} = ${d}`,`□ × ${a} = ${d} + ${s} = ${d+s}`,`□ = ${d+s} ÷ ${a} = ${x}`]}}}}
+  for(;;){const x=R.int(2,12),a=R.int(5,40),b=R.int(2,9),c=R.int(2,30),d=a+x*b-c;if(d>=1){
+    return{expr:`${a} + □ × ${b} − ${c} = ${d}`,ans:x,sol:[`${a} + □ × ${b} = ${d} + ${c} = ${d+c}`,`□ × ${b} = ${d+c} − ${a} = ${d+c-a}`,`□ = ${d+c-a} ÷ ${b} = ${x}`]}}}}
+
+/* ---------- Phần 2: toán có lời văn ---------- */
+const NAMES=[['지민','Jimin'],['서준','Seojun'],['하은','Haeun'],['도현','Dohyeon']];
+const W={
+ groups(R){const cls=R.pick([['요리 실습반','Lớp nấu ăn'],['미술 시간에 우리 반','Trong giờ mỹ thuật, lớp em'],['과학 동아리','Câu lạc bộ khoa học']]);
+  const it=R.pick([['감자','개','를','củ khoai tây','củ'],['사탕','개','를','cái kẹo','cái'],['색종이','장','을','tờ giấy màu','tờ'],['스티커','장','을','tấm hình dán','tấm']]);
+  const p=R.int(3,9),g=R.int(3,8),k=R.int(2,5),t=p*g*k;
+  return{ko:`${cls[0]} 학생은 ${p}명씩 ${g}모둠입니다. ${it[0]} ${t}${it[1]}${it[2]} 학생들에게 똑같이 나누어 준다면 한 학생에게 몇 ${it[1]}씩 줄 수 있는지 하나의 식으로 나타내 구하세요.`,
+   vi:`${cls[1]} có ${g} nhóm, mỗi nhóm ${p} học sinh. Chia đều ${t} ${it[3]} cho các bạn thì mỗi bạn được mấy ${it[4]}?`,
+   kw:[['명씩','mỗi nhóm … người'],['모둠','nhóm'],['똑같이 나누어','chia đều'],['한 학생에게','cho mỗi bạn']],
+   calc:`${t}/(${p}*${g})`,uk:it[1],
+   sol:[`Số học sinh: ${p} × ${g} = ${p*g} (bạn)`,`Mỗi bạn: ${t} ÷ ${p*g} = ${k} (${it[4]})`,`Lưu ý: phải nhân số nhóm với số bạn mỗi nhóm rồi mới chia.`]}},
+ water(R){for(;;){const A=R.int(600,2000,100),B=R.int(100,400,50),n=R.int(2,5),e=R.int(10,90,10);if((A-B)%n)continue;const q=(A-B)/n;
+  return{ko:`물통에 물이 ${A} mL 들어 있었습니다. 그중에서 물 ${B} mL를 덜어 냈습니다. 남은 물을 학생 ${n}명에게 똑같이 나누어 준 후, 각 학생에게 물을 ${e} mL씩 더 주었습니다. 학생 한 명에게 준 물의 양은 몇 mL일까요?`,
+   vi:`Bình có ${A} mL nước. Lấy bớt ra ${B} mL. Phần còn lại chia đều cho ${n} học sinh, sau đó cho mỗi bạn thêm ${e} mL. Mỗi bạn được tất cả bao nhiêu mL nước?`,
+   kw:[['덜어 냈습니다','đã lấy bớt ra'],['남은','còn lại'],['똑같이 나누어','chia đều'],['씩 더','thêm mỗi bạn']],
+   calc:`(${A}-${B})/${n}+${e}`,uk:'mL',
+   sol:[`Nước còn lại: ${A} − ${B} = ${A-B} (mL)`,`Chia cho ${n} bạn: ${A-B} ÷ ${n} = ${q} (mL)`,`Cho thêm: ${q} + ${e} = ${q+e} (mL)`]}}},
+ change(R){const c=R.int(150,500,50),m=R.int(2,3),x=R.int(2,6),y=R.int(2,5),cost=c*x+c*m*y,pay=[5000,10000,20000].find(v=>v>cost);
+  return{ko:`초콜릿 한 개의 값은 ${c}원이고 쿠키 한 개의 값은 초콜릿 ${m}개의 값과 같습니다. 초콜릿 ${x}개와 쿠키 ${y}개를 사고 ${pay}원을 냈다면 거스름돈으로 얼마를 받아야 할까요?`,
+   vi:`Một thanh sô-cô-la giá ${c} won. Một cái bánh quy giá bằng ${m} thanh sô-cô-la. Mua ${x} sô-cô-la và ${y} bánh quy, đưa ${pay} won. Được thối lại bao nhiêu tiền?`,
+   kw:[['값','giá tiền'],['같습니다','bằng nhau'],['냈다면','nếu đã đưa (tiền)'],['거스름돈','tiền thối lại']],
+   calc:`${pay}-(${c}*${x}+${c}*${m}*${y})`,uk:'원',
+   sol:[`Giá 1 bánh quy: ${c} × ${m} = ${c*m} (won)`,`Sô-cô-la: ${c} × ${x} = ${c*x}; bánh quy: ${c*m} × ${y} = ${c*m*y}`,`Tổng: ${c*x} + ${c*m*y} = ${cost}`,`Tiền thối: ${pay} − ${cost} = ${pay-cost} (won)`]}},
+ shop(R){const nm=R.pick(NAMES),a=R.pick([500,600,700,800,900,1200]),p=R.int(2,4),per=R.int(700,1500,100),n=R.int(3,6),b=per*n,q=R.int(2,5);
+  return{ko:`${nm[0]}이는 가게에서 한 봉지에 ${a}원 하는 과자 ${p}봉지와 ${n}개에 ${b}원 하는 음료수 ${q}개를 샀습니다. 모두 얼마를 내야 할까요? (단, 음료수 한 개의 값은 같습니다.)`,
+   vi:`${nm[1]} mua ${p} gói bánh, mỗi gói ${a} won, và ${q} chai nước. Nước bán ${n} chai giá ${b} won (chai nào cũng cùng giá). Phải trả tất cả bao nhiêu tiền?`,
+   kw:[['한 봉지에','mỗi gói'],['개에','(số) chai giá'],['모두 얼마','tất cả bao nhiêu'],['단','lưu ý']],
+   calc:`${a}*${p}+${b}/${n}*${q}`,uk:'원',
+   sol:[`Bánh: ${a} × ${p} = ${a*p} (won)`,`Giá 1 chai nước: ${b} ÷ ${n} = ${per}; ${q} chai: ${per} × ${q} = ${per*q}`,`Tổng: ${a*p} + ${per*q} = ${a*p+per*q} (won)`]}},
+ bus(R){const a=R.int(15,40),b=R.int(3,12),c=R.int(3,15);
+  return{ko:`버스에 승객이 ${a}명 있었습니다. 이번 정류장에서 ${b}명이 내리고, ${c}명이 더 탔다면 지금 버스에 있는 승객은 몇 명일까요?`,
+   vi:`Trên xe buýt có ${a} hành khách. Đến trạm này có ${b} người xuống và ${c} người lên thêm. Bây giờ trên xe có bao nhiêu hành khách?`,
+   kw:[['내리고','xuống xe'],['더 탔다면','lên thêm'],['지금','bây giờ']],calc:`${a}-${b}+${c}`,uk:'명',
+   sol:[`${a} − ${b} = ${a-b}`,`${a-b} + ${c} = ${a-b+c} (người)`]}},
+ machine(R){const r=R.int(3,9),m=R.int(2,8),h=R.int(2,6),t=r*m*h;
+  return{ko:`기계 한 대가 장난감을 한 시간에 ${r}개씩 만들 수 있습니다. 기계 ${m}대가 장난감 ${t}개를 쉬지 않고 만들려면 몇 시간이 걸릴까요?`,
+   vi:`Một máy làm được ${r} đồ chơi mỗi giờ. ${m} máy làm ${t} đồ chơi liên tục thì mất mấy giờ?`,
+   kw:[['한 시간에','mỗi giờ'],['대','(đơn vị đếm) máy'],['쉬지 않고','không nghỉ'],['걸릴까요','mất bao lâu']],calc:`${t}/(${r}*${m})`,uk:'시간',
+   sol:[`${m} máy làm mỗi giờ: ${r} × ${m} = ${r*m} (cái)`,`Số giờ: ${t} ÷ ${r*m} = ${h} (giờ)`]}},
+ pencil(R){for(;;){const d=R.int(2,6),n=R.int(2,8);if((12*d)%n)continue;
+  return{ko:`연필 한 타는 12자루입니다. 연필 ${d}타를 친구 ${n}명에게 똑같이 나누어 주었습니다. 한 명이 가진 연필은 몇 자루인지 하나의 식으로 나타내 구하세요.`,
+   vi:`Một tá bút chì có 12 cây. Chia đều ${d} tá bút chì cho ${n} bạn. Mỗi bạn có mấy cây bút chì?`,
+   kw:[['타','tá (12 cây)'],['자루','cây (bút)'],['똑같이 나누어','chia đều']],calc:`12*${d}/${n}`,uk:'자루',
+   sol:[`Tổng số bút: 12 × ${d} = ${12*d} (cây)`,`Mỗi bạn: ${12*d} ÷ ${n} = ${12*d/n} (cây)`]}}},
+ phrase(R){if(R.int(0,1)){for(;;){const a=R.int(10,60),b=R.int(10,60),c=R.int(2,9),d=R.int(2,9),e=R.int(2,9);if((a+b)%c||(a+b)/c<=d*e)continue;
+   return{ko:`${a}${j(a,'와')} ${b}의 합을 ${c}${j(c,'로')} 나눈 몫에서 ${d}${j(d,'와')} ${e}의 곱을 뺀 수를 하나의 식으로 나타내 구하세요.`,
+    vi:`Lấy tổng của ${a} và ${b} chia cho ${c}, rồi trừ đi tích của ${d} và ${e}.`,
+    kw:[['합','tổng'],['나눈 몫','thương khi chia'],['곱','tích'],['뺀 수','số sau khi trừ']],calc:`(${a}+${b})/${c}-${d}*${e}`,uk:'',
+    sol:[`Tổng phải đặt trong ngoặc: (${a} + ${b}) ÷ ${c} − ${d} × ${e}`]}}}
+  for(;;){const a=R.int(5,30),b=R.int(2,9),c=R.int(10,60),d=R.int(5,40),e=R.int(2,9);if((c+d)%e||a*b<=(c+d)/e)continue;
+   return{ko:`${a}${j(a,'와')} ${b}의 곱에서 ${c}${j(c,'와')} ${d}의 합을 ${e}${j(e,'로')} 나눈 몫을 뺀 수를 하나의 식으로 나타내 구하세요.`,
+    vi:`Lấy tích của ${a} và ${b}, trừ đi thương của (tổng ${c} và ${d}) chia cho ${e}.`,
+    kw:[['곱','tích'],['합','tổng'],['나눈 몫','thương khi chia'],['뺀 수','số sau khi trừ']],calc:`${a}*${b}-(${c}+${d})/${e}`,uk:'',
+    sol:[`Tổng phải đặt trong ngoặc: ${a} × ${b} − (${c} + ${d}) ÷ ${e}`]}}}};
+
+/* ---------- Phần 3: ước số và bội số ---------- */
+const divisors=n=>{const r=[];for(let i=1;i<=n;i++)if(n%i===0)r.push(i);return r};
+const C={
+ div(R){const n=R.pick([12,16,18,20,24,28,30,32,36,40,42,45,48,54,56,60]);const d=divisors(n);
+  const pairs=[];for(const x of d){if(x*x>n)break;pairs.push(`${x} × ${n/x}`)}
+  return{ko:`${n}의 약수를 모두 쓰세요.`,vi:`Viết tất cả các ước của ${n}.`,kind:'list',ans:d,ph:'vd: 1, 2, 3',
+   sol:[`Tìm từng cặp nhân bằng ${n}: ${pairs.join(', ')}`,`Ước của ${n}: ${d.join(', ')}`]}},
+ mul(R){const n=R.int(3,15),m=[1,2,3,4,5].map(k=>k*n);
+  return{ko:`${n}의 배수를 가장 작은 수부터 5개 쓰세요.`,vi:`Viết 5 bội đầu tiên của ${n}, từ nhỏ đến lớn.`,kind:'list',ans:m,ph:'vd: 4, 8, 12, …',
+   sol:[`${n} × 1, ${n} × 2, … ${n} × 5`,`= ${m.join(', ')}`,`Nhớ: chính ${n} cũng là bội của ${n}.`]}},
+ gcd(R){for(;;){const g=R.int(2,12),p=R.int(2,9),q=R.int(2,9);if(p===q||gcd(p,q)!==1||g*p>99||g*q>99)continue;const a=g*p,b=g*q;
+  const da=divisors(a),db=divisors(b),cm=da.filter(x=>db.includes(x));
+  return{ko:`${a}${j(a,'와')} ${b}의 최대공약수를 구하세요.`,vi:`Tìm ước chung lớn nhất (ƯCLN) của ${a} và ${b}.`,kind:'num',ans:g,
+   sol:[`Ước của ${a}: ${da.join(', ')}`,`Ước của ${b}: ${db.join(', ')}`,`Ước chung: ${cm.join(', ')} → lớn nhất là ${g}`]}}},
+ lcm(R){for(;;){const a=R.int(2,20),b=R.int(2,20);const L=lcm(a,b);if(a===b||L>120||L===Math.max(a,b))continue;
+  const ma=[],mb=[];for(let k=a;k<=L;k+=a)ma.push(k);for(let k=b;k<=L;k+=b)mb.push(k);
+  return{ko:`${a}${j(a,'와')} ${b}의 최소공배수를 구하세요.`,vi:`Tìm bội chung nhỏ nhất (BCNN) của ${a} và ${b}.`,kind:'num',ans:L,
+   sol:[`Bội của ${a}: ${ma.join(', ')}`,`Bội của ${b}: ${mb.join(', ')}`,`Số chung đầu tiên: ${L}`]}}},
+ gcdWord(R){for(;;){const g=R.int(3,12),p=R.int(2,7),q=R.int(2,7);if(p===q||gcd(p,q)!==1)continue;const a=g*p,b=g*q;
+  return{ko:`사탕 ${a}개와 초콜릿 ${b}개를 최대한 많은 친구에게 남김없이 똑같이 나누어 주려고 합니다. 최대 몇 명에게 나누어 줄 수 있을까요?`,
+   vi:`Chia ${a} cái kẹo và ${b} thanh sô-cô-la đều cho nhiều bạn nhất có thể, không thừa cái nào. Chia được cho nhiều nhất mấy bạn?`,
+   kw:[['최대한 많은','nhiều nhất có thể'],['남김없이','không còn thừa'],['똑같이','đều nhau']],kind:'num',ans:g,uk:'명',
+   sol:[`Chia đều cho nhiều bạn nhất → dùng ƯCLN`,`ƯCLN của ${a} và ${b} = ${g}`,`Mỗi bạn được ${p} kẹo và ${q} sô-cô-la`]}}},
+ lcmWord(R){for(;;){const a=R.int(4,15),b=R.int(4,15);const L=lcm(a,b);if(a===b||L>60||L===Math.max(a,b))continue;
+  return{ko:`버스 A는 ${a}분마다, 버스 B는 ${b}분마다 출발합니다. 두 버스가 오전 9시에 동시에 출발했다면, 다음번에 두 버스가 동시에 출발하는 것은 몇 분 후일까요?`,
+   vi:`Xe buýt A cứ ${a} phút chạy một chuyến, xe B cứ ${b} phút một chuyến. Lúc 9 giờ sáng hai xe cùng xuất phát. Sau bao nhiêu phút nữa hai xe lại cùng xuất phát?`,
+   kw:[['마다','cứ mỗi'],['동시에','cùng lúc'],['다음번에','lần tiếp theo'],['분 후','sau … phút']],kind:'num',ans:L,uk:'분 후',
+   sol:[`Gặp lại cùng lúc → dùng BCNN`,`BCNN của ${a} và ${b} = ${L}`,`Tức là lúc 9 giờ ${L} phút`]}}}};
+
+/* ---------- dựng đề ---------- */
+function buildSet(key){
+  const R=mk(mulberry(hash('woobin|'+key)));const P=[];
+  for(const t of R.shuffle(EXPR).slice(0,6)){const g=genExpr(R,t);if(!g)continue;
+    P.push({sec:'A',expr:show(tok(g.s)),kind:'num',ans:g.ans,sol:g.steps.map(x=>'= '+x)})}
+  const u=genUnknown(R);P.push({sec:'A2',expr:u.expr,kind:'num',ans:u.ans,sol:u.sol});
+  const focus=R.shuffle(['groups','water','change','shop']).slice(0,2),other=R.pick(['bus','machine','pencil','phrase']);
+  for(const k of[...focus,other]){const w=W[k](R);const r=solve(w.calc);
+    P.push({sec:'B',ko:w.ko,vi:w.vi,kw:w.kw,kind:'num',ans:r.ans,uk:w.uk,
+      sol:[`식 (phép tính): ${show(tok(w.calc))} = ${r.ans}`,...w.sol]})}
+  for(const k of['div','mul','gcd','lcm',R.pick(['gcdWord','lcmWord'])]){const c=C[k](R);P.push({sec:'C',...c})}
+  return P.map((p,i)=>({...p,id:'q'+i}));
+}
+
+/* ---------- giao diện ---------- */
+const DK=['일','월','화','수','목','금','토'],DV=['Chủ Nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+let day=new Date();day.setHours(0,0,0,0);let variant=0,probs=[];
+const keyNow=()=>ymd(day)+(variant?'#'+variant:'');
+const $=id=>document.getElementById(id);
+
+function probHTML(p,n){
+  const vi=p.vi?`<div class="vi-text">${p.vi}</div>`:'';
+  const kw=p.kw?`<div class="kw">${p.kw.map(([k,v])=>`<span><b>${k}</b> = ${v}</span>`).join('')}</div>`:'';
+  const q=p.expr?`<div class="expr">${p.expr}${p.sec==='A'?' =':''}</div>`:`<div class="ko-text">${p.ko}</div>`;
+  const lab=p.sec==='B'?'답':'';
+  return `<div class="prob" id="${p.id}"><div class="row"><span class="qnum">${n}</span><div class="qbody">${q}${vi}${kw}
+   <div class="ans">${lab?`<label for="in-${p.id}">${lab}</label>`:''}<input id="in-${p.id}" ${p.kind==='list'?`class="wide" inputmode="text" placeholder="${p.ph}"`:'inputmode="numeric"'} autocomplete="off" aria-label="Đáp số câu ${n}">
+   ${p.uk?`<span class="unit">${p.uk}</span>`:''}<span class="verdict" aria-live="polite"></span></div>
+   <div class="sol"><div class="title">Cách giải</div>${p.sol.map(s=>`<div>${s}</div>`).join('')}<div><b>Đáp số: ${Array.isArray(p.ans)?p.ans.join(', '):p.ans}${p.uk?' '+p.uk:''}</b></div></div>
+  </div></div></div>`}
+
+function render(){
+  probs=buildSet(keyNow());
+  $('dateLabel').innerHTML=`${DV[day.getDay()]}, ${day.getDate()}/${day.getMonth()+1}/${day.getFullYear()}${variant?` · đề thêm ${variant}`:''}<small>${day.getFullYear()}년 ${day.getMonth()+1}월 ${day.getDate()}일 (${DK[day.getDay()]})</small>`;
+  const by=s=>probs.filter(p=>p.sec===s);let n=0;const nums=arr=>arr.map(p=>probHTML(p,++n)).join('');
+  $('sheet').innerHTML=`
+  <section><div class="sec-head"><span class="ko">1. 자연수의 혼합 계산</span><span class="vi">Tính giá trị biểu thức</span></div>
+   <div class="sec-note">계산해 보세요. — Hãy tính. Nhớ thứ tự: ( ) trước → × ÷ → + −, cùng loại thì làm từ trái sang phải.</div>
+   <div class="list">${nums(by('A'))}</div>
+   <div class="sec-note">□ 안에 알맞은 수를 구하세요. — Tìm số thích hợp điền vào □.</div>
+   <div class="list single">${nums(by('A2'))}</div></section>
+  <section><div class="sec-head"><span class="ko">문장제</span><span class="vi">Bài toán có lời văn</span></div>
+   <div class="sec-note">Đọc kỹ, gạch dưới mọi con số. Viết phép tính (식) ra giấy, ghi đáp số (답) vào ô.</div>
+   <div class="list single">${nums(by('B'))}</div></section>
+  <section><div class="sec-head"><span class="ko">2. 약수와 배수</span><span class="vi">Ước số và bội số</span></div>
+   <div class="list single">${nums(by('C'))}</div></section>`;
+  const saved=JSON.parse(store.get('wbws:'+keyNow())||'{}');
+  for(const p of probs){const el=$('in-'+p.id);if(saved.a&&saved.a[p.id])el.value=saved.a[p.id];el.addEventListener('input',save)}
+  if(saved.graded)grade(false);else $('score').innerHTML='Chưa chấm<small>15 bài · khoảng 30–40 phút</small>';
+  renderHistory();
+}
+function save(){const a={};for(const p of probs)a[p.id]=$('in-'+p.id).value;const s=JSON.parse(store.get('wbws:'+keyNow())||'{}');s.a=a;store.set('wbws:'+keyNow(),JSON.stringify(s))}
+const ints=s=>(s.match(/\d+/g)||[]).map(Number);
+function check(p,v){const x=ints(v);if(!x.length)return false;
+  if(p.kind==='list'){const a=[...new Set(x)].sort((m,n)=>m-n);return a.length===p.ans.length&&a.every((y,i)=>y===p.ans[i])}
+  return x.length===1&&x[0]===p.ans}
+function grade(persist=true){let ok=0;
+  for(const p of probs){const el=$(p.id),v=$('in-'+p.id).value,good=check(p,v);el.classList.toggle('ok',good);el.classList.toggle('bad',!good);
+    el.querySelector('.verdict').textContent=good?'Đúng':(v.trim()?'Chưa đúng, xem cách giải':'Chưa làm');if(good)ok++}
+  $('score').innerHTML=`${ok} / ${probs.length} câu đúng<small>${ok===probs.length?'Tuyệt vời! 참 잘했어요!':'Câu sai đã hiện cách giải. Con làm lại rồi chấm lần nữa.'}</small>`;
+  if(persist){save();const s=JSON.parse(store.get('wbws:'+keyNow())||'{}');s.graded=true;s.score=ok;store.set('wbws:'+keyNow(),JSON.stringify(s));renderHistory()}}
+function renderHistory(){const out=[];for(let i=6;i>=0;i--){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);
+  const s=JSON.parse(store.get('wbws:'+ymd(d))||'{}');out.push(`<span class="chip${s.graded?' done':''}">${d.getDate()}/${d.getMonth()+1}: ${s.graded?s.score+'/15':'–'}</span>`)}
+  $('history').innerHTML='<span>7 ngày qua:</span>'+out.join('')}
+
+$('prev').onclick=()=>{day.setDate(day.getDate()-1);variant=0;render()};
+$('next').onclick=()=>{day.setDate(day.getDate()+1);variant=0;render()};
+$('more').onclick=()=>{variant++;render()};
+$('grade').onclick=()=>grade(true);
+$('reset').onclick=()=>{store.del('wbws:'+keyNow());render()};
+function applyToggles(){document.body.classList.toggle('no-vi',!$('tVi').checked);document.body.classList.toggle('show-sol',$('tSol').checked);
+  store.set('wbws:opts',JSON.stringify({vi:$('tVi').checked,sol:$('tSol').checked}))}
+try{const o=JSON.parse(store.get('wbws:opts')||'{}');if(o.vi===false)$('tVi').checked=false;if(o.sol)$('tSol').checked=true}catch(e){}
+$('tVi').onchange=applyToggles;$('tSol').onchange=applyToggles;applyToggles();
+render();
+</script>
+<script>
+if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
+</script>

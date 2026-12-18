@@ -59,7 +59,37 @@ section{background:var(--card);border:1px solid var(--rule);border-radius:12px;m
 .list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
 .list.single{grid-template-columns:1fr}
 .prob{padding:16px;border-top:1px solid var(--rule);display:grid;gap:8px;min-width:0;position:relative}
-.qnum{display:inline-grid;place-items:center;width:34px;height:34px;font-weight:800;font-size:1.15rem;color:var(--ink);position:relative;flex:none}
+/* số thứ tự câu: ô màu đặc chữ trắng, để không lẫn với các số trong bài */
+.qnum{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 6px;border-radius:8px;background:var(--tab);color:var(--tab-ink);
+  font-family:var(--f-jua);font-size:1.05rem;position:relative;flex:none;margin-top:2px}
+.prob.full{grid-column:1/-1}
+.fig{overflow-x:auto}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 2px;font-size:.92em;font-variant-numeric:tabular-nums}
+.fr>span:first-child{border-bottom:1.6px solid currentColor;padding:0 3px}
+.rt{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:1.05rem}
+.rt th,.rt td{border:1.5px solid var(--rule);padding:6px 12px;text-align:center;min-width:2.6em}
+.rt th{background:var(--paper)}
+.shape{width:100%;max-width:300px;height:auto;display:block}
+.shape .s{fill:color-mix(in srgb,var(--tab) 14%,transparent);stroke:var(--ink);stroke-width:2;stroke-linejoin:round}
+.shape .h{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:5 4}
+.shape text{fill:var(--ink);font-size:14px;font-family:var(--f-body);font-weight:600}
+.choices{display:flex;gap:8px;flex-wrap:wrap}
+.ch{font:inherit;font-size:1.15rem;font-weight:700;min-width:56px;padding:8px 14px;border:2px solid var(--rule);background:var(--paper);color:var(--ink);border-radius:10px;cursor:pointer}
+.ch small{font-weight:400;font-size:.8rem;color:var(--muted)}
+.ch.sel{border-color:var(--tab);background:color-mix(in srgb,var(--tab) 16%,var(--paper))}
+.guide{margin:12px 16px 0;background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:8px 12px;font-size:.93rem}
+.guide summary{cursor:pointer;font-weight:700;color:var(--tab)}
+.guide p,.guide ul{margin:8px 0}
+.road{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:8px 12px;font-size:.92rem}
+.road summary{cursor:pointer}
+.usel{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0}
+.usel select{font:inherit;padding:6px 8px;border-radius:8px;border:1.5px solid var(--rule);background:var(--paper);color:var(--ink);max-width:100%}
+.plan{border-collapse:collapse;width:100%;font-size:.86rem}
+.plan th,.plan td{border-top:1px solid var(--rule);padding:5px 6px;text-align:left;vertical-align:top}
+.plan td:first-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.plan tr.done{color:var(--muted)}
+.plan tr.now{background:var(--hi)}
+.pnote{color:var(--muted);font-size:.85rem;margin:8px 0 2px}
 .row{display:flex;gap:10px;align-items:flex-start;min-width:0}
 .qbody{min-width:0;display:grid;gap:6px;flex:1}
 .ko-text{font-family:var(--f-ko);font-size:1.02rem;line-height:1.7}
@@ -159,7 +189,7 @@ footer{color:var(--muted);font-size:.85rem;text-align:center}
 <div id="tabMath">
 <div class="wrap">
   <header>
-    <div class="eyebrow">해법수학 5-1 · 매일 연습</div>
+    <div class="eyebrow" id="eyebrow">해법수학 5-1</div>
     <h1>Bài tập Toán Woo Bin</h1>
     <div class="datebar">
       <button class="btn" id="prev" type="button" aria-label="Ngày trước">← Hôm trước</button>
@@ -172,6 +202,7 @@ footer{color:var(--muted);font-size:.85rem;text-align:center}
       <label><input type="checkbox" id="tSol"> Hiện lời giải (cho mẹ)</label>
     </div>
     <div class="history" id="history"></div>
+    <div id="road"></div>
   </header>
   <main id="sheet"></main>
   <footer>Mỗi ngày một đề mới. Con làm nháp ra giấy, ghi đáp số vào ô rồi bấm “Chấm bài”.</footer>
@@ -324,83 +355,8 @@ const C={
    kw:[['마다','cứ mỗi'],['동시에','cùng lúc'],['다음번에','lần tiếp theo'],['분 후','sau … phút']],kind:'num',ans:L,uk:'분 후',
    sol:[`Gặp lại cùng lúc → dùng BCNN`,`BCNN của ${a} và ${b} = ${L}`,`Tức là lúc 9 giờ ${L} phút`]}}}};
 
-/* ---------- dựng đề ---------- */
-function buildSet(key){
-  const R=mk(mulberry(hash('woobin|'+key)));const P=[];
-  for(const t of R.shuffle(EXPR).slice(0,6)){const g=genExpr(R,t);if(!g)continue;
-    P.push({sec:'A',expr:show(tok(g.s)),kind:'num',ans:g.ans,sol:g.steps.map(x=>'= '+x)})}
-  const u=genUnknown(R);P.push({sec:'A2',expr:u.expr,kind:'num',ans:u.ans,sol:u.sol});
-  const focus=R.shuffle(['groups','water','change','shop']).slice(0,2),other=R.pick(['bus','machine','pencil','phrase']);
-  for(const k of[...focus,other]){const w=W[k](R);const r=solve(w.calc);
-    P.push({sec:'B',ko:w.ko,vi:w.vi,kw:w.kw,kind:'num',ans:r.ans,uk:w.uk,
-      sol:[`식 (phép tính): ${show(tok(w.calc))} = ${r.ans}`,...w.sol]})}
-  for(const k of['div','mul','gcd','lcm',R.pick(['gcdWord','lcmWord'])]){const c=C[k](R);P.push({sec:'C',...c})}
-  return P.map((p,i)=>({...p,id:'q'+i}));
-}
-
-/* ---------- giao diện ---------- */
-const DK=['일','월','화','수','목','금','토'],DV=['Chủ Nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
-const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-let day=new Date();day.setHours(0,0,0,0);let variant=0,probs=[];
-const keyNow=()=>ymd(day)+(variant?'#'+variant:'');
-const $=id=>document.getElementById(id);
-
-function probHTML(p,n){
-  const vi=p.vi?`<div class="vi-text">${p.vi}</div>`:'';
-  const kw=p.kw?`<div class="kw">${p.kw.map(([k,v])=>`<span><b>${k}</b> = ${v}</span>`).join('')}</div>`:'';
-  const q=p.expr?`<div class="expr">${p.expr}${p.sec==='A'?' =':''}</div>`:`<div class="ko-text">${p.ko}</div>`;
-  const lab=p.sec==='B'?'답':'';
-  return `<div class="prob" id="${p.id}"><div class="row"><span class="qnum">${n}</span><div class="qbody">${q}${vi}${kw}
-   <div class="ans">${lab?`<label for="in-${p.id}">${lab}</label>`:''}<input id="in-${p.id}" ${p.kind==='list'?`class="wide" inputmode="text" placeholder="${p.ph}"`:'inputmode="numeric"'} autocomplete="off" aria-label="Đáp số câu ${n}">
-   ${p.uk?`<span class="unit">${p.uk}</span>`:''}<span class="verdict" aria-live="polite"></span></div>
-   <div class="sol"><div class="title">Cách giải</div>${p.sol.map(s=>`<div>${s}</div>`).join('')}<div><b>Đáp số: ${Array.isArray(p.ans)?p.ans.join(', '):p.ans}${p.uk?' '+p.uk:''}</b></div></div>
-  </div></div></div>`}
-
-function render(){
-  probs=buildSet(keyNow());
-  $('dateLabel').innerHTML=`${DV[day.getDay()]}, ${day.getDate()}/${day.getMonth()+1}/${day.getFullYear()}${variant?` · đề thêm ${variant}`:''}<small>${day.getFullYear()}년 ${day.getMonth()+1}월 ${day.getDate()}일 (${DK[day.getDay()]})</small>`;
-  const by=s=>probs.filter(p=>p.sec===s);let n=0;const nums=arr=>arr.map(p=>probHTML(p,++n)).join('');
-  $('sheet').innerHTML=`
-  <section><div class="sec-head"><span class="ko">1. 자연수의 혼합 계산</span><span class="vi">Tính giá trị biểu thức</span></div>
-   <div class="sec-note">계산해 보세요. — Hãy tính. Nhớ thứ tự: ( ) trước → × ÷ → + −, cùng loại thì làm từ trái sang phải.</div>
-   <div class="list">${nums(by('A'))}</div>
-   <div class="sec-note">□ 안에 알맞은 수를 구하세요. — Tìm số thích hợp điền vào □.</div>
-   <div class="list single">${nums(by('A2'))}</div></section>
-  <section><div class="sec-head"><span class="ko">문장제</span><span class="vi">Bài toán có lời văn</span></div>
-   <div class="sec-note">Đọc kỹ, gạch dưới mọi con số. Viết phép tính (식) ra giấy, ghi đáp số (답) vào ô.</div>
-   <div class="list single">${nums(by('B'))}</div></section>
-  <section><div class="sec-head"><span class="ko">2. 약수와 배수</span><span class="vi">Ước số và bội số</span></div>
-   <div class="list single">${nums(by('C'))}</div></section>`;
-  const saved=JSON.parse(store.get('wbws:'+keyNow())||'{}');
-  for(const p of probs){const el=$('in-'+p.id);if(saved.a&&saved.a[p.id])el.value=saved.a[p.id];el.addEventListener('input',save)}
-  if(saved.graded)grade(false);else $('score').innerHTML='Chưa chấm<small>15 bài · khoảng 30–40 phút</small>';
-  renderHistory();
-}
-function save(){const a={};for(const p of probs)a[p.id]=$('in-'+p.id).value;const s=JSON.parse(store.get('wbws:'+keyNow())||'{}');s.a=a;store.set('wbws:'+keyNow(),JSON.stringify(s))}
-const ints=s=>(s.match(/\d+/g)||[]).map(Number);
-function check(p,v){const x=ints(v);if(!x.length)return false;
-  if(p.kind==='list'){const a=[...new Set(x)].sort((m,n)=>m-n);return a.length===p.ans.length&&a.every((y,i)=>y===p.ans[i])}
-  return x.length===1&&x[0]===p.ans}
-function grade(persist=true){let ok=0;
-  for(const p of probs){const el=$(p.id),v=$('in-'+p.id).value,good=check(p,v);el.classList.toggle('ok',good);el.classList.toggle('bad',!good);
-    el.querySelector('.verdict').textContent=good?'Đúng':(v.trim()?'Chưa đúng, xem cách giải':'Chưa làm');if(good)ok++}
-  $('score').innerHTML=`${ok} / ${probs.length} câu đúng<small>${ok===probs.length?'Tuyệt vời! 참 잘했어요!':'Câu sai đã hiện cách giải. Con làm lại rồi chấm lần nữa.'}</small>`;
-  if(persist){save();const s=JSON.parse(store.get('wbws:'+keyNow())||'{}');s.graded=true;s.score=ok;store.set('wbws:'+keyNow(),JSON.stringify(s));renderHistory()}}
-function renderHistory(){const out=[];for(let i=6;i>=0;i--){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);
-  const s=JSON.parse(store.get('wbws:'+ymd(d))||'{}');out.push(`<span class="chip${s.graded?' done':''}">${d.getDate()}/${d.getMonth()+1}: ${s.graded?s.score+'/15':'–'}</span>`)}
-  $('history').innerHTML='<span>7 ngày qua:</span>'+out.join('')}
-
-$('prev').onclick=()=>{day.setDate(day.getDate()-1);variant=0;render()};
-$('next').onclick=()=>{day.setDate(day.getDate()+1);variant=0;render()};
-$('more').onclick=()=>{variant++;render()};
-$('grade').onclick=()=>grade(true);
-$('reset').onclick=()=>{store.del('wbws:'+keyNow());render()};
-function applyToggles(){document.body.classList.toggle('no-vi',!$('tVi').checked);document.body.classList.toggle('show-sol',$('tSol').checked);
-  store.set('wbws:opts',JSON.stringify({vi:$('tVi').checked,sol:$('tSol').checked}))}
-try{const o=JSON.parse(store.get('wbws:opts')||'{}');if(o.vi===false)$('tVi').checked=false;if(o.sol)$('tSol').checked=true}catch(e){}
-$('tVi').onchange=applyToggles;$('tSol').onchange=applyToggles;applyToggles();
-render();
 </script>
+<script src="toan.js"></script>
 <script src="tieng-han.js"></script>
 <script>
 if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}

@@ -147,8 +147,6 @@ const KO_CATS=[
 
 const KW=[];KO_CATS.forEach(c=>c.words.forEach(([ko,vi,ek,ev])=>KW.push({ko,vi,ek,ev,cat:c.id})));
 const KOK='wbko:';
-const esc=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
-const jget=(k,d)=>{try{return JSON.parse(store.get(k)||'')||d}catch(e){return d}};
 const mast=()=>jget(KOK+'m',{});
 const setMast=m=>store.set(KOK+'m',JSON.stringify(m));
 // thứ tự học từ mới: lần lượt xen kẽ từng nhóm

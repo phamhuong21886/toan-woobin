@@ -633,3 +633,10 @@ const PV_RAW=Object.assign({},
 ["요즘 바빠요?","네, 연말이라 회사 일도 많고 면접 준비도 해서 조금 바빠요.","Dạo này chị có bận không?","Vâng, cuối năm công việc nhiều lại phải chuẩn bị phỏng vấn nên hơi bận.","N(이)라서: vì là... 연말: cuối năm."]
 ]
 });
+/* Bổ sung 12/2026 theo nguồn đã kiểm tra (국가법령정보센터, 국민건강보험공단, 출입국관리법) */
+PV_RAW['자세'].push(
+ ["귀화 허가를 받은 사람은 어떤 절차를 거칩니까?","국민선서를 하고 귀화증서를 받습니다(2026년 12월 3일부터).","Người được phép nhập tịch phải làm thủ tục gì?","Tuyên thệ công dân và nhận giấy chứng nhận nhập tịch (từ 3/12/2026).","국민선서 = tuyên thệ công dân; 귀화증서 = giấy chứng nhận nhập tịch. Quy định mới của Luật Quốc tịch sửa đổi."],
+ ["결혼이민자가 간이귀화를 신청하려면 얼마나 살아야 합니까?","혼인한 상태로 한국에 2년 이상 계속 살았거나, 혼인한 지 3년이 지나고 한국에 1년 이상 살았으면 신청할 수 있습니다.","Người kết hôn nhập cư phải sống ở Hàn bao lâu mới xin nhập tịch giản lược được?","Đã sống liên tục ở Hàn từ 2 năm trong tình trạng hôn nhân, hoặc kết hôn đã 3 năm và sống ở Hàn từ 1 năm.","간이귀화 = nhập tịch giản lược (국적법 제6조 제2항)."]);
+PV_RAW['사회'].push(
+ ["결혼이민자는 언제부터 건강보험에 가입할 수 있습니까?","결혼이민 체류자격이 있으면 6개월을 기다리지 않고 입국한 날부터 가입할 수 있습니다.","Người kết hôn nhập cư được tham gia bảo hiểm y tế từ khi nào?","Có tư cách lưu trú kết hôn (F-6) thì được tham gia ngay từ ngày nhập cảnh, không phải chờ 6 tháng.","Người nước ngoài thông thường phải ở 6 tháng mới được tham gia; F-6 là ngoại lệ."],
+ ["외국인등록을 한 사람이 이사하면 언제까지 신고해야 합니까?","새 집으로 이사한 날부터 15일 안에 체류지 변경 신고를 해야 합니다.","Người đã đăng ký người nước ngoài chuyển nhà thì phải khai báo trong bao lâu?","Phải khai báo thay đổi nơi cư trú trong vòng 15 ngày kể từ ngày chuyển đến.","체류지 변경 신고 = khai báo đổi nơi cư trú (출입국관리법 제36조). Công dân Hàn: 전입신고 trong 14 ngày."]);

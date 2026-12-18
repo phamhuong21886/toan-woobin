@@ -7,7 +7,7 @@ const KIIP_LINKS=[['사회통합정보망 (đăng ký học, tài liệu)','http
 
 let ex=jget(EXK+'cur',null),kiipLv=+(store.get('wbki:lv')||0);
 const exSave=()=>store.set(EXK+'cur',JSON.stringify(ex));
-const rich=s=>esc(s||'').replace(/&lt;(\/?)u>/g,'<$1u>').replace(/\n/g,'<br>');
+const rich=s=>esc(s||'').replace(/&lt;(\/?)(u|b)>/g,'<$1$2>').replace(/\n/g,'<br>');
 const circ=k=>'①②③④'[k];
 
 function exSource(kind,tid,sec){

@@ -4,7 +4,8 @@ const PV_META=[
  ['상징','🇰🇷','Biểu tượng quốc gia'],['헌법','📜','Hiến pháp, quyền và nghĩa vụ'],['정치','🏛️','Chính trị, bầu cử'],['법','⚖️','Pháp luật trong đời sống'],
  ['역사1','🏯','Lịch sử: cổ đại đến Joseon'],['역사2','📰','Lịch sử cận hiện đại'],['인물유산','🏅','Danh nhân, di sản'],
  ['지리','🗺️','Địa lý, hành chính'],['문화','🎎','Văn hóa, phong tục'],['사회','🏥','Xã hội, kinh tế, đời sống']];
-const PV=PV_META.filter(([k])=>PV_RAW[k]).map(([k,ic,vi])=>({k,ic,vi,q:PV_RAW[k]}));
+// bỏ câu hỏi trùng giữa các nhóm (giữ lần xuất hiện đầu tiên)
+const PV=(()=>{const seen=new Set();return PV_META.filter(([k])=>PV_RAW[k]).map(([k,ic,vi])=>({k,ic,vi,q:PV_RAW[k].filter(x=>!seen.has(x[0])&&seen.add(x[0]))}))})();
 const PV_N=PV.reduce((a,c)=>a+c.q.length,0);
 const pvKnown=()=>jget('wbpv:k',{});
 const pvSetKnown=m=>store.set('wbpv:k',JSON.stringify(m));

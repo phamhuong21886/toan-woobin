@@ -15,7 +15,7 @@ const plain=s=>s.replace(/[\[\]]/g,'');
 
 const TALK_WORK=makeTalk(OFFICE,'work','adMain','Tiếng Hàn nơi công sở, mỗi ngày <b>1 chủ đề</b>. Mẫu câu đều là <b>cách nói lịch sự người Hàn dùng thật ở văn phòng</b>; phần 💡 giải thích khi nào dùng, nói với ai và lỗi hay gặp. Cuối cùng làm <b>10 câu luyện tập</b>.');
 
-let adMode=store.get('wb:admode')==='pv'?'pv':'work',pvCat=store.get('wbpv:cat')||'본인',pvView='list',pvP=null;
+let adMode=['pv','topik','kiip','voc','skill'].includes(store.get('wb:admode'))?store.get('wb:admode'):'work',pvCat=store.get('wbpv:cat')||'본인',pvView='list',pvP=null;
 
 function adRender(){const t=new Date();
   const tab=(id,label)=>`<button type="button" role="tab" data-admode="${id}" aria-selected="${adMode===id}">${label}</button>`;
@@ -23,11 +23,13 @@ function adRender(){const t=new Date();
    <div class="eyebrow">어른 · 엄마의 한국어</div>
    <h1>Tiếng Hàn cho mẹ</h1>
    <div class="date">${DV[t.getDay()]}, ${t.getDate()}/${t.getMonth()+1}/${t.getFullYear()}<small>${t.getFullYear()}년 ${t.getMonth()+1}월 ${t.getDate()}일 (${DK[t.getDay()]})</small></div>
-   <div class="seg" role="tablist">${tab('work','1. Văn phòng 💼')}${tab('pv','2. Phỏng vấn quốc tịch 🇰🇷')}</div>
+   <div class="seg" role="tablist">${tab('skill','📊 Đánh giá năng lực')}${tab('voc','1. Từ vựng 📚')}${tab('work','2. Văn phòng 💼')}${tab('pv','3. Phỏng vấn quốc tịch 🇰🇷')}${tab('topik','4. TOPIK 📝')}${tab('kiip','5. KIIP 0–5 🏫')}</div>
   </header><main id="adMain"></main></div>`;
   adView()}
 
-function adView(){$('adMain').innerHTML=adMode==='work'?TALK_WORK.view():pvHTML()}
+function adView(){$('adMain').innerHTML=adMode==='work'?TALK_WORK.view():adMode==='pv'?pvHTML()
+  :adMode==='voc'?vocHTML():adMode==='skill'?skillHTML()
+  :adMode==='topik'?(ex?'':resumeBar('topik'))+topikHTML():(ex?'':resumeBar('kiip'))+kiipHTML()}
 
 function pvHTML(){const K=pvKnown(),known=Object.keys(K).length,C=PV.find(c=>c.k===pvCat)||PV[0];
   if(pvP)return pvPracticeHTML();
@@ -67,6 +69,7 @@ function pvPracticeHTML(){const p=pvP,it=p.qs[p.i];
    :`<div class="qhint">Hãy trả lời to bằng tiếng Hàn, rồi bấm xem câu trả lời mẫu.</div><div class="ko-actions"><button class="btn primary" type="button" data-pvshow>Xem câu trả lời mẫu</button></div>`}</div>`}
 
 $('tabAd').addEventListener('click',e=>{const b=e.target.closest('button');
+  if(adMode==='voc'&&vocEvent(e))return;
   const cb=e.target.closest('[data-pvknow]');
   if(cb){const K=pvKnown();if(cb.checked)K[cb.dataset.pvknow]=1;else delete K[cb.dataset.pvknow];pvSetKnown(K);cb.closest('.pvq').classList.toggle('known',cb.checked);return}
   if(!b)return;const d=b.dataset;
@@ -74,6 +77,8 @@ $('tabAd').addEventListener('click',e=>{const b=e.target.closest('button');
   if(d.admode){adMode=d.admode;store.set('wb:admode',adMode);pvP=null;
     document.querySelectorAll('#tabAd .seg [data-admode]').forEach(x=>x.setAttribute('aria-selected',x.dataset.admode===adMode));adView();return}
   if(adMode==='work'){TALK_WORK.click(b);return}
+  if(adMode==='voc'){vocClick(b);return}
+  if(adMode==='topik'||adMode==='kiip'||adMode==='skill'){examClick(b);return}
   if(d.pvcat){pvCat=d.pvcat;store.set('wbpv:cat',pvCat);adView();const s=document.querySelector('#adMain .tsec');if(s)s.scrollIntoView({behavior:'smooth'});return}
   if(d.pvflip!==undefined){const c=b.closest('.pvq');c.classList.toggle('open');b.textContent=c.classList.contains('open')?'Ẩn câu trả lời':'Xem câu trả lời';return}
   if(d.pvstart){pvStart(d.pvstart);adView();window.scrollTo(0,0);speak(plain(pvP.qs[0].x[0]));return}
@@ -83,3 +88,4 @@ $('tabAd').addEventListener('click',e=>{const b=e.target.closest('button');
   if(d.pvres!==undefined){const it=pvP.qs[pvP.i],K=pvKnown(),k=pvKey(it.c,it.i);
     if(d.pvres==='1'){K[k]=1;pvP.ok++}else delete K[k];pvSetKnown(K);
     pvP.i++;pvP.show=false;pvP.vi=false;adView();const nx=pvP.qs[pvP.i];if(nx)speak(plain(nx.x[0]))}});
+$('tabAd').addEventListener('input',e=>{if(adMode==='voc'&&vocEvent(e))return;examInput(e)});

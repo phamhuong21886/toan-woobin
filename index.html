@@ -133,6 +133,9 @@ footer{color:var(--muted);font-size:.85rem;text-align:center}
 .apptabs .k{font-family:var(--f-jua);font-weight:400;margin-right:6px}
 /* ---- tab Tiếng Hàn: màu xanh dương để phân biệt với Toán ---- */
 #tabKo{--tab:#3a68a8;--tab-ink:#fff}
+#tabAd{--tab:#8a4f9e;--tab-ink:#fff}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) #tabAd{--tab:#c792d8;--tab-ink:#1d1022}}
+:root[data-theme="dark"] #tabAd{--tab:#c792d8;--tab-ink:#1d1022}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) #tabKo{--tab:#7aa5e3;--tab-ink:#0d1626}}
 :root[data-theme="dark"] #tabKo{--tab:#7aa5e3;--tab-ink:#0d1626}
 .kstats{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.92rem;color:var(--muted)}
@@ -202,11 +205,29 @@ footer{color:var(--muted);font-size:.85rem;text-align:center}
 .tok{font:inherit;font-family:var(--f-ko);font-size:1.25rem;font-weight:700;border:2px solid var(--tab);background:var(--paper);color:var(--ink);border-radius:10px;padding:8px 14px;cursor:pointer;min-height:48px}
 .tok:disabled{opacity:.35;cursor:default}
 .arr .tok:disabled{opacity:1}
+.sctx{display:inline-block;font-size:.75rem;font-weight:700;color:var(--tab);border:1px solid var(--tab);border-radius:6px;padding:0 7px;margin-bottom:3px}
+.snote{margin-top:5px;font-size:.88rem;line-height:1.45;background:color-mix(in srgb,var(--hi) 60%,var(--card));border-radius:8px;padding:6px 10px}
+.pvguide{margin:0 0 12px;line-height:1.55}
+.pvguide mark,.sko mark,.svi mark{background:var(--hi);color:inherit;border-radius:4px;padding:0 3px}
+.pvlist{display:grid}
+.pvq{border-top:1px solid var(--rule);padding:12px 16px;display:grid;gap:8px}
+.pvq.known{background:color-mix(in srgb,var(--ok) 7%,var(--card))}
+.pvhead{display:grid;grid-template-columns:auto auto 1fr;gap:10px;align-items:start}
+.pva .pvhead{grid-template-columns:auto 1fr}
+.pvn{font-family:var(--f-jua);background:var(--tab);color:var(--tab-ink);border-radius:8px;min-width:30px;text-align:center;padding:4px 6px}
+.pva{display:none;gap:6px;border-left:3px solid var(--tab);padding-left:10px}
+.pvq.open .pva,.pva.open{display:grid}
+.sko.ans{color:var(--tab)}
+.pvchk{display:flex;gap:8px;align-items:center;font-weight:600;cursor:pointer;justify-self:start}
+.pvchk input{width:20px;height:20px}
+.apptabs{flex-wrap:wrap}
+@media (max-width:480px){.apptabs button{padding:7px 12px;font-size:.9rem}}
 </style>
 
 <nav class="apptabs" aria-label="Chọn môn">
   <button type="button" id="navMath" aria-selected="true"><span class="k">수학</span>Toán</button>
   <button type="button" id="navKo" aria-selected="false"><span class="k">국어</span>Tiếng Hàn</button>
+  <button type="button" id="navAd" aria-selected="false"><span class="k">어른</span>Mẹ học</button>
 </nav>
 <div id="tabMath">
 <div class="wrap">
@@ -242,6 +263,7 @@ footer{color:var(--muted);font-size:.85rem;text-align:center}
 </div>
 </div>
 <div id="tabKo" hidden></div>
+<div id="tabAd" hidden></div>
 
 <script>
 /* ---------- tiện ích ---------- */
@@ -380,7 +402,11 @@ const C={
 
 </script>
 <script src="toan.js"></script>
+<script src="cau-tre-em.js"></script>
 <script src="giao-tiep.js"></script>
+<script src="van-phong.js"></script>
+<script src="phong-van.js"></script>
+<script src="nguoi-lon.js"></script>
 <script src="tieng-han.js"></script>
 <script>
 if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}

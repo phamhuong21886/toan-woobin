@@ -261,8 +261,9 @@ $('tabKo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   if(b.dataset.more!==undefined){koVar++;quiz=null;koMode='learn';koRender();window.scrollTo(0,0)}});
 
 /* chuyển tab Toán / Tiếng Hàn */
-function showTab(t){$('tabMath').hidden=t!=='math';$('tabKo').hidden=t!=='ko';
-  $('navMath').setAttribute('aria-selected',t==='math');$('navKo').setAttribute('aria-selected',t==='ko');
-  document.title=t==='ko'?'Tiếng Hàn Woo Bin':'Bài tập Toán Woo Bin';store.set('wb:tab',t);if(t==='ko')koRender();window.scrollTo(0,0)}
-$('navMath').onclick=()=>showTab('math');$('navKo').onclick=()=>showTab('ko');
-showTab(store.get('wb:tab')==='ko'?'ko':'math');
+const TABS={math:['tabMath','navMath','Bài tập Toán Woo Bin'],ko:['tabKo','navKo','Tiếng Hàn Woo Bin'],ad:['tabAd','navAd','Tiếng Hàn cho mẹ']};
+function showTab(t){if(!TABS[t])t='math';
+  for(const[k,[tab,nav]]of Object.entries(TABS)){$(tab).hidden=k!==t;$(nav).setAttribute('aria-selected',k===t)}
+  document.title=TABS[t][2];store.set('wb:tab',t);if(t==='ko')koRender();if(t==='ad')adRender();window.scrollTo(0,0)}
+for(const k of Object.keys(TABS))$(TABS[k][1]).onclick=()=>showTab(k);
+showTab(store.get('wb:tab'));

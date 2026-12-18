@@ -185,13 +185,14 @@ function koRender(){const t=new Date();koSet=todayWords(koKey());const m=mast();
    <div class="kstats"><span><b>${learned}</b> / ${KW.length} từ đã học</span><span><b>${known}</b> từ đã thuộc</span></div>
    <div class="history" id="koHistory"></div>
    <p class="note" id="koVoiceNote" ${canSpeak()?'hidden':''}>Máy chưa có giọng đọc tiếng Hàn nên nút 🔊 chưa kêu. Mẹ vào <b>Cài đặt → Quản lý chung → Chuyển văn bản thành giọng nói</b>, cài thêm tiếng Hàn (한국어).</p>
-   <div class="seg" role="tablist">${tab('learn','1. Học từ')}${tab('quiz','2. Kiểm tra')}${tab('book','3. Sổ từ')}</div>
+   <div class="seg" role="tablist">${tab('learn','1. Học từ')}${tab('quiz','2. Kiểm tra')}${tab('book','3. Sổ từ')}${tab('talk','4. Giao tiếp 💬')}</div>
   </header><main id="koMain"></main></div>`;
   koHistory();koView()}
 
 function koView(){const el=$('koMain');
   if(koMode==='learn')el.innerHTML=viewLearn();
   else if(koMode==='quiz'){el.innerHTML=viewQuiz();const q=quiz&&quiz.qs[quiz.i];if(q&&q.t==='listen')speak(q.w.ko)}
+  else if(koMode==='talk')el.innerHTML=viewTalk();
   else el.innerHTML=viewBook()}
 
 function viewLearn(){const m=mast();
@@ -250,6 +251,7 @@ function koHistory(){const out=[];for(let i=6;i>=0;i--){const d=new Date();d.set
 
 $('tabKo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.say!==undefined)return speak(b.dataset.say);
+  if(koMode==='talk'&&!b.dataset.mode&&talkClick(b))return;
   if(b.dataset.flip!==undefined){const c=b.closest('.kcard');c.classList.toggle('open');b.textContent=c.classList.contains('open')?'Ẩn nghĩa':'Xem nghĩa';return}
   if(b.dataset.mode){koMode=b.dataset.mode;if(koMode==='quiz'&&(!quiz||quiz.key!==koKey())){newQuiz();quiz.key=koKey()}
     document.querySelectorAll('.seg [data-mode]').forEach(x=>x.setAttribute('aria-selected',x.dataset.mode===koMode));koView();window.scrollTo(0,0);return}

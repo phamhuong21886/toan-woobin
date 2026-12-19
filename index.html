@@ -188,6 +188,27 @@ footer{color:var(--muted);font-size:.85rem;text-align:center}
 .tchip{font:inherit;position:relative;display:grid;gap:2px;text-align:left;border:1.5px solid var(--rule);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 12px;cursor:pointer}
 .tchip.on{border-color:var(--tab);box-shadow:0 0 0 2px var(--tab)}
 .tchip.ok{background:color-mix(in srgb,var(--ok) 10%,var(--card))}
+.hbwrap{padding:12px 14px;display:grid;gap:10px}
+.hbnav{align-items:center}.hbnav b{font-variant-numeric:tabular-nums}
+.hbt{width:100%;border-collapse:collapse;font-size:.95rem}
+.hbt th,.hbt td{border-bottom:1px solid var(--rule);padding:8px 6px;text-align:left;vertical-align:top}
+.hbt thead th{font-size:.85rem;color:var(--muted);font-weight:600}
+.hbt tbody th small{display:block;color:var(--muted);font-weight:400;font-size:.8rem}
+.hbt tr.done tbody th,.hbt tr.done th{color:var(--ok)}
+.hbt input{font:inherit;padding:6px 8px;border:1.5px solid var(--rule);border-radius:8px;background:var(--paper);color:var(--ink);max-width:100%}
+.hbt input[type=number]{width:5.2em;font-variant-numeric:tabular-nums;margin-right:4px}
+.hbt input[type=text]{display:block;width:100%;margin-top:6px;font-size:.85rem}
+.hbt td span{font-size:.85rem;color:var(--muted)}
+.hbsum td{font-variant-numeric:tabular-nums}
+.hbbar{position:relative;display:flex;height:8px;border-radius:4px;background:var(--rule);margin-top:6px;max-width:220px}
+.hbbar i{display:block;height:100%}.hbbar i:first-child{border-radius:4px 0 0 4px}
+.hbbar .hs,.hbkey.hs{background:var(--ok)}.hbbar .ha,.hbkey.ha{background:var(--tab)}
+.hbbar b{position:absolute;top:-3px;width:2px;height:14px;background:var(--ink)}
+.hbkey{display:inline-block;width:14px;height:10px;border-radius:3px;vertical-align:middle}
+.hbedit{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hbedit input{font:inherit;padding:6px 8px;border:1.5px solid var(--rule);border-radius:8px;background:var(--paper);color:var(--ink)}
+.hbedit input[type=text]{flex:1 1 180px;min-width:0}.hbedit input[type=number]{width:5.5em}
+@media (max-width:560px){.hbt thead{display:none}.hbt tr{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--rule)}.hbt tbody th{grid-column:1/-1}.hbt th,.hbt td{border:0}.hbt td::before{display:block;font-size:.8rem;color:var(--muted)}.hbt:not(.hbsum) td:nth-of-type(1)::before{content:"🙋 Tự làm"}.hbt:not(.hbsum) td:nth-of-type(2)::before{content:"🤖 Nhờ AI / người khác"}.hbsum td:nth-of-type(1)::before{content:"Tự làm"}.hbsum td:nth-of-type(2)::before{content:"Nhờ"}.hbsum td:nth-of-type(3)::before{content:"Ngày đạt"}.hbsum tr{grid-template-columns:1fr 1fr 1fr}}
 .tchip .ti{font-size:1.4rem}.tchip .tk{font-family:var(--f-ko);font-weight:700}.tchip .tv{font-size:.85rem;color:var(--muted)}
 .tchip .tt{position:absolute;top:6px;right:8px;font-size:.7rem;background:var(--hi);border-radius:6px;padding:0 6px}
 .tchip .tc{position:absolute;bottom:6px;right:10px;color:var(--ok);font-weight:800}
@@ -476,6 +497,7 @@ const C={
 <script src="kiip-bai.js"></script>
 <script src="thi.js"></script>
 <script src="danh-gia.js"></script>
+<script src="thoi-quen.js"></script>
 <script src="nguoi-lon.js"></script>
 <script src="tieng-han.js"></script>
 <script>
